@@ -6,7 +6,7 @@ dependencies = []
 
 [dependency-groups]
 action = [
-    "clang-tools==2.0.0",
+    "clang-tools==2.1.1",
     "cpp-linter==1.16.1",
 ]
 dev = [
