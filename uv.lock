@@ -272,10 +272,10 @@ wheels = [
 
 [[package]]
 name = "clang-tools"
-version = "2.0.0"
+version = "2.1.1"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5e/0e/d5bced977485d99311c7fff52e13b6f13fbd8c564b2160d31f1fef2e6551/clang_tools-2.0.0-py3-none-any.whl", hash = "sha256:f6e95dda1c920ccf1e0e77ceb179a9783a8f806156bfd3df4d89c814a002b8de", size = 25992, upload-time = "2026-10-25T12:39:50.253Z" },
+    { url = "https://files.pythonhosted.org/packages/46/8a/d3f454c294c1c6816a7a4e98e3c2be57bbcede1af47e0627d8468ae96fa6/clang_tools-2.1.1-py3-none-any.whl", hash = "sha256:d83d44277609520e971f0ac3ed9ff76d3c845013e109b686393f172a291cee4b", size = 28973, upload-time = "2026-12-02T21:35:31.052Z" },
 ]
 
 [[package]]
@@ -337,7 +337,7 @@ docs = [
 
 [package.metadata.requires-dev]
 action = [
-    { name = "clang-tools", specifier = "==2.0.0" },
+    { name = "clang-tools", specifier = "==2.1.1" },
     { name = "cpp-linter", specifier = "==1.16.1" },
 ]
 dev = [
