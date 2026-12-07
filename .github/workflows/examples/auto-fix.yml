@@ -16,7 +16,7 @@ jobs:
         # runs. To have the auto-fix commit re-checked by CI, check out and run
         # the action with a GitHub App token; see the permissions docs.
 
-      - uses: cpp-linter/cpp-linter-action@v2
+      - uses: cpp-linter/cpp-linter-action@v3
         id: linter
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

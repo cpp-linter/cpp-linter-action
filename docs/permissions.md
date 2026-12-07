@@ -70,7 +70,7 @@ The [`thread-comments`](inputs-outputs.md#thread-comments) feature requires the 
 
 ## Pull Request Reviews
 
-The [`tidy-review`](inputs-outputs.md#tidy-review), [`format-review`](inputs-outputs.md#format-review), and [`passive-reviews`](inputs-outputs.md#passive-reviews) features require the following permissions:
+The [`pr-review`](inputs-outputs.md#pr-review) and [`passive-reviews`](inputs-outputs.md#passive-reviews) features require the following permissions:
 
 ```yaml
     permissions:
@@ -176,7 +176,7 @@ comments and reviews are posted under the App's name instead of
       - uses: actions/checkout@v7
         with:
           token: ${{ steps.app-token.outputs.token }} # (1)!
-      - uses: cpp-linter/cpp-linter-action@v2
+      - uses: cpp-linter/cpp-linter-action@v3
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }} # (2)!
         with:

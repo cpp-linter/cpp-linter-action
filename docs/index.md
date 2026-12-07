@@ -6,8 +6,7 @@ description: A GitHub Action that runs clang-format and clang-tidy on the C/C++ 
 [file-annotations]: inputs-outputs.md#file-annotations
 [thread-comments]: inputs-outputs.md#thread-comments
 [step-summary]: inputs-outputs.md#step-summary
-[tidy-review]: inputs-outputs.md#tidy-review
-[format-review]: inputs-outputs.md#format-review
+[pr-review]: inputs-outputs.md#pr-review
 
 [io-doc]: inputs-outputs.md
 [recipes-doc]: examples/index.md
