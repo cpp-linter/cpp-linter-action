@@ -3,8 +3,7 @@
 [file-annotations]: https://cpp-linter.github.io/cpp-linter-action/inputs-outputs/#file-annotations
 [thread-comments]: https://cpp-linter.github.io/cpp-linter-action/inputs-outputs/#thread-comments
 [step-summary]: https://cpp-linter.github.io/cpp-linter-action/inputs-outputs/#step-summary
-[tidy-review]: https://cpp-linter.github.io/cpp-linter-action/inputs-outputs/#tidy-review
-[format-review]: https://cpp-linter.github.io/cpp-linter-action/inputs-outputs/#format-review
+[pr-review]: https://cpp-linter.github.io/cpp-linter-action/inputs-outputs/#pr-review
 
 [io-doc]: https://cpp-linter.github.io/cpp-linter-action/inputs-outputs
 [recipes-doc]: https://cpp-linter.github.io/cpp-linter-action/examples
@@ -32,7 +31,7 @@
 A GitHub Action that checks the C and C++ files a pull request changes with clang-format and
 clang-tidy, and reports the findings as [`file-annotations`][file-annotations],
 [`thread-comments`][thread-comments], a workflow [`step-summary`][step-summary] and pull request
-reviews (with [`tidy-review`][tidy-review] or [`format-review`][format-review]).
+reviews (with [`pr-review`][pr-review]).
 
 [Website](https://cpp-linter.github.io/) ·
 [Documentation](https://cpp-linter.github.io/cpp-linter-action/) ·
@@ -176,17 +175,12 @@ Using [`step-summary`][step-summary]:
 
 ### Pull Request Review
 
-#### Only clang-tidy
+Using [`pr-review`][pr-review], one review holds the suggestions from both clang-tidy and
+clang-format:
 
-Using [`tidy-review`][tidy-review]:
+![sample clang-tidy review][tidy-review-preview]
 
-![sample tidy-review][tidy-review-preview]
-
-#### Only clang-format
-
-Using [`format-review`][format-review]:
-
-![sample format-review][format-review-preview]
+![sample clang-format review][format-review-preview]
 
 ![sample format-suggestion][format-suggestion-preview]
 
