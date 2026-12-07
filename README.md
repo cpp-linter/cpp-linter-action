@@ -12,13 +12,16 @@
 [app-token-doc]: https://cpp-linter.github.io/cpp-linter-action/permissions/#github-app-token
 [tools-doc]: https://cpp-linter.github.io/cpp-linter-action/required-tools
 
-[format-annotations-preview]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/annotations-clang-format.png
-[tidy-annotations-preview]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/annotations-clang-tidy.png
-[thread-comment-preview]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/comment.png
-[step-summary-preview]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/step-summary.png
-[tidy-review-preview]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/tidy-review.png
-[format-review-preview]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/format-review.png
-[format-suggestion-preview]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/format-suggestion.png
+[annotations-diff-light]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/annotations-diff-light.png#gh-light-mode-only
+[annotations-diff-dark]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/annotations-diff-dark.png#gh-dark-mode-only
+[annotations-summary-light]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/annotations-summary-light.png#gh-light-mode-only
+[annotations-summary-dark]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/annotations-summary-dark.png#gh-dark-mode-only
+[thread-comment-light]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/thread-comment-light.png#gh-light-mode-only
+[thread-comment-dark]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/thread-comment-dark.png#gh-dark-mode-only
+[step-summary-light]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/step-summary-light.png#gh-light-mode-only
+[step-summary-dark]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/step-summary-dark.png#gh-dark-mode-only
+[pr-review-light]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/pr-review-light.png#gh-light-mode-only
+[pr-review-dark]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/pr-review-dark.png#gh-dark-mode-only
 
 <!--README-start-->
 
@@ -153,36 +156,37 @@ See [GitHub App token][app-token-doc] for the setup steps.
 
 Using [`file-annotations`][file-annotations]:
 
-#### clang-format annotations
+#### In the pull request's changed files
 
-![clang-format annotations][format-annotations-preview]
+![clang-tidy annotation][annotations-diff-light]
+![clang-tidy annotation][annotations-diff-dark]
 
-#### clang-tidy annotations
+#### In the workflow run summary
 
-![clang-tidy annotations][tidy-annotations-preview]
+![annotations in the workflow run summary][annotations-summary-light]
+![annotations in the workflow run summary][annotations-summary-dark]
 
 ### Thread Comment
 
 Using [`thread-comments`][thread-comments]:
 
-![sample thread-comment][thread-comment-preview]
+![sample thread-comment][thread-comment-light]
+![sample thread-comment][thread-comment-dark]
 
 ### Step Summary
 
 Using [`step-summary`][step-summary]:
 
-![step summary][step-summary-preview]
+![step summary][step-summary-light]
+![step summary][step-summary-dark]
 
 ### Pull Request Review
 
 Using [`pr-review`][pr-review], one review holds the suggestions from both clang-tidy and
 clang-format:
 
-![sample clang-tidy review][tidy-review-preview]
-
-![sample clang-format review][format-review-preview]
-
-![sample format-suggestion][format-suggestion-preview]
+![sample pr-review][pr-review-light]
+![sample pr-review][pr-review-dark]
 
 ## Supported runners
 
