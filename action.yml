@@ -360,6 +360,9 @@ runs:
     - name: Install cpp-linter
       id: install
       shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
+      env:
+        CPP_LINTER_CACHE: ${{ runner.temp }}/cpp-linter-action-cache
+        CLANG_VERSION: ${{ inputs.version }}
       run: >-
         ${{ runner.os == 'Windows'
         && '& "$env:GITHUB_ACTION_PATH/scripts/install.ps1"'
@@ -373,7 +376,7 @@ runs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ runner.temp }}/cpp-linter-action-cache
-        key: cpp-linter-action_${{ runner.os }}-${{ runner.arch }}_${{ steps.install.outputs.version }}_clang-${{ inputs.version }}
+        key: ${{ steps.install.outputs.cache-key }}
 
     - name: Check out the pull request head for auto-fix
       if: >-
@@ -431,6 +434,7 @@ runs:
       if: >-
         !cancelled()
         && (inputs.cache-enable == 'true' || inputs.cache-enable == true)
+        && steps.cache.outputs.cache-primary-key != ''
         && steps.cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:

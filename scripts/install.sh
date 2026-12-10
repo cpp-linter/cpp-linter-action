@@ -44,7 +44,13 @@ if [ ! -x "$exe" ]; then
 fi
 
 "$exe" version
+# The cache directory must exist, or actions/cache/save warns when cpp-linter
+# downloaded nothing (the clang tools were already installed).
+mkdir -p "$CPP_LINTER_CACHE"
+# A cache key cannot contain commas, which a version requirement can.
+clang_version="${CLANG_VERSION:-}"
 {
   echo "bin=$exe"
   echo "version=$version"
+  echo "cache-key=cpp-linter-action_$RUNNER_OS-${RUNNER_ARCH}_${version}_clang-${clang_version//,/;}"
 } >> "$GITHUB_OUTPUT"
