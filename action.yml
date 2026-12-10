@@ -309,12 +309,11 @@ inputs:
       the system can offer.
   cache-enable:
     description: |-
-      Controls the caching of cpp-linter dependencies.
-      The installed `clang-format` and `clang-tidy` tools are not cached.
+      Controls the caching of the clang tools that cpp-linter downloads.
+      Tools installed with the system's package manager are not cached.
 
-      By default, this is enabled.
-      Any cached assets are kept within the path to this action's source
-      (not in the runner's workspace or temp directory).
+      By default, this is enabled. The cache is kept in the runner's temp directory,
+      not in the workspace.
     required: false
     default: 'true'
   summary-output-file:
@@ -356,259 +355,90 @@ outputs:
 runs:
   using: "composite"
   steps:
-    - name: Setup nu shell
-      # I'm done writing everything twice (in bash and powershell)
-      # With nu shell, we use the same shell/script for all platforms
-      uses: hustcer/setup-nu@eacad52a4634c4f8d17a94916f93be6856861b9c # v3.29
-      with:
-        version: '0.106.1'
+    # Every step runs in bash, or in pwsh on Windows, where bash may be missing
+    # on self-hosted runners. The scripts are in scripts/.
+    - name: Install cpp-linter
+      id: install
+      shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
+      run: >-
+        ${{ runner.os == 'Windows'
+        && '& "$env:GITHUB_ACTION_PATH/scripts/install.ps1"'
+        || 'bash "$GITHUB_ACTION_PATH/scripts/install.sh"' }}
 
-    - name: Compute cache key
+    # cpp-linter downloads the clang tools into CPP_LINTER_CACHE.
+    # The cache is saved after the run, also when checks failed (see below).
+    - name: Restore the clang tools
+      id: cache
       if: inputs.cache-enable == 'true' || inputs.cache-enable == true
-      id: compute-cache-key
-      shell: nu {0}
-      run: |-
-        let action_path = $env.GITHUB_ACTION_PATH | path expand
-        let lock_file = $action_path | path join 'uv.lock'
-        let action_file = $action_path | path join 'action.yml'
-        let key = (
-            if ($lock_file | path exists) {
-                open $lock_file --raw | hash sha256
-            } else {
-                open $action_file --raw | hash sha256
-            }
-        )
-        $'key=($key)\n' | save --append $env.GITHUB_OUTPUT
-
-    - name: Enable cache
-      if: inputs.cache-enable == 'true' || inputs.cache-enable == true
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ runner.temp }}/cpp-linter-action-cache
-        key: cpp-linter-action_${{ runner.os }}_${{ steps.compute-cache-key.outputs.key }}
-
-    - name: Setup cpp-linter dependencies
-      shell: nu {0}
-      env:
-        UV_NO_MODIFY_PATH: 1
-        UV_VERSION: '0.9.5'
-        INPUT_VERSION: ${{ inputs.version }}
-        INPUT_VERBOSITY: ${{ inputs.verbosity }}
-        INPUT_TIDY_CHECKS: ${{ inputs.tidy-checks }}
-        INPUT_STYLE: ${{ inputs.style }}
-      run: |-
-        # An empty input can reach the shell as an unset variable, so default those to ""
-        load-env (
-          [
-            INPUT_VERSION
-            INPUT_VERBOSITY
-            INPUT_TIDY_CHECKS
-            INPUT_STYLE
-          ]
-          | where {|n| $n not-in $env }
-          | reduce --fold {} {|n, acc| $acc | insert $n "" }
-        )
-        let action_path = $env.GITHUB_ACTION_PATH | path expand
-        $env.UV_INSTALL_DIR = $action_path | path join 'bin'
-
-        $env.UV_CACHE_DIR = $env.RUNNER_TEMP | path join 'cpp-linter-action-cache'
-        if (not ($env.UV_CACHE_DIR | path exists)) {
-          mkdir $env.UV_CACHE_DIR
-        }
-
-        print $"\n(ansi purple)Installing uv version ($env.UV_VERSION)(ansi reset)"
-        let is_windows = (version | get "build_os") | str starts-with "windows"
-        let uv_installer_url = if $is_windows {
-          $"https://astral.sh/uv/($env.UV_VERSION)/install.ps1"
-        } else {
-          $"https://astral.sh/uv/($env.UV_VERSION)/install.sh"
-        }
-        let installer = http get --raw --redirect-mode follow $uv_installer_url
-        if $is_windows {
-          ^powershell -ExecutionPolicy ByPass $installer
-        } else {
-          $installer | ^sh
-        }
-
-        let gh_action_debug = $env | get --optional 'ACTIONS_STEP_DEBUG'
-        let action_verbosity = $env.INPUT_VERBOSITY == 'debug'
-        let verbosity = (
-          $action_verbosity
-          or ($gh_action_debug == true)
-          or ($gh_action_debug == 'true')
-        )
-
-        print $"\n(ansi purple)Installing workflow dependencies(ansi reset)"
-        mut uv_args = [sync --project $action_path --group action --no-dev --link-mode=copy]
-        if $verbosity {
-          $uv_args = $uv_args | append '-v'
-        }
-        ^$'($env.UV_INSTALL_DIR)/uv' ...$uv_args
+        key: cpp-linter-action_${{ runner.os }}-${{ runner.arch }}_${{ steps.install.outputs.version }}_clang-${{ inputs.version }}
 
     - name: Check out the pull request head for auto-fix
       if: >-
         (inputs.auto-fix == 'true' || inputs.auto-fix == true)
         && github.event_name == 'pull_request'
         && github.event.pull_request.head.repo.full_name == github.repository
-      shell: nu {0}
+      shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
+      working-directory: ${{ inputs.repo-root }}
       env:
-        INPUT_REPO_ROOT: ${{ inputs.repo-root }}
         PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      run: |
-        # An empty input can reach the shell as an unset variable, so default those to ""
-        load-env (
-          [
-            INPUT_REPO_ROOT
-            PR_HEAD_SHA
-          ]
-          | where {|n| $n not-in $env }
-          | reduce --fold {} {|n, acc| $acc | insert $n "" }
-        )
-        # On pull_request events actions/checkout provides the merge commit
-        # (refs/pull/N/merge), detached. A fix committed on top of it would carry
-        # that merge into the PR branch, so format the head commit instead.
-        # Nothing is forced: git refuses to switch over conflicting local changes.
-        # Any other checkout (e.g. the workflow set `ref`) is left alone.
-        cd $env.INPUT_REPO_ROOT  # where the repository is checked out
-        if (^git rev-parse HEAD | str trim) != $env.GITHUB_SHA {
-          exit 0
-        }
-        let head_sha = $env.PR_HEAD_SHA
-        print $"(ansi purple)Checking out pull request head ($head_sha) for auto-fix(ansi reset)"
-        # The default shallow clone only holds the merge commit. Fetch the head
-        # commit only when it is missing: --depth would truncate a full clone.
-        if (^git cat-file -e $head_sha | complete).exit_code != 0 {
-          let fetched = (^git fetch origin --depth=1 $head_sha | complete)
-          if $fetched.exit_code != 0 { print $fetched.stderr }
-        }
-        let checked_out = (^git checkout --detach $head_sha | complete)
-        if $checked_out.exit_code != 0 {
-          let reason = ($checked_out.stderr | str replace --all "\n" " " | str trim)
-          print $"::warning title=Auto-fix checkout failed::Could not check out the pull request head ($head_sha): ($reason)"
-        }
+      run: >-
+        ${{ runner.os == 'Windows'
+        && '& "$env:GITHUB_ACTION_PATH/scripts/checkout-pr-head.ps1"'
+        || 'bash "$GITHUB_ACTION_PATH/scripts/checkout-pr-head.sh"' }}
 
+    # Every input reaches cpp-linter as an environment variable
+    # (CPP_LINTER_<option>), so the inputs are never pasted into a script.
     - name: Run cpp-linter
       id: cpp-linter
-      shell: nu {0}
+      shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
       env:
-        INPUT_STYLE: ${{ inputs.style }}
-        INPUT_EXTENSIONS: ${{ inputs.extensions }}
-        INPUT_TIDY_CHECKS: ${{ inputs.tidy-checks }}
-        INPUT_REPO_ROOT: ${{ inputs.repo-root }}
-        INPUT_VERSION: ${{ inputs.version }}
-        INPUT_VERBOSITY: ${{ inputs.verbosity }}
-        INPUT_LINES_CHANGED_ONLY: ${{ inputs.lines-changed-only }}
-        INPUT_FILES_CHANGED_ONLY: ${{ inputs.files-changed-only }}
-        INPUT_THREAD_COMMENTS: ${{ inputs.thread-comments }}
-        INPUT_NO_LGTM: ${{ inputs.no-lgtm }}
-        INPUT_STEP_SUMMARY: ${{ inputs.step-summary }}
-        INPUT_IGNORE: ${{ inputs.ignore }}
-        INPUT_IGNORE_TIDY: ${{ inputs.ignore-tidy }}
-        INPUT_IGNORE_FORMAT: ${{ inputs.ignore-format }}
-        INPUT_DATABASE: ${{ inputs.database }}
-        INPUT_FILE_ANNOTATIONS: ${{ inputs.file-annotations }}
-        INPUT_EXTRA_ARGS: ${{ inputs.extra-args }}
-        INPUT_TIDY_REVIEW: ${{ inputs.tidy-review }}
-        INPUT_FORMAT_REVIEW: ${{ inputs.format-review }}
-        INPUT_PR_REVIEW: ${{ inputs.pr-review }}
-        INPUT_PASSIVE_REVIEWS: ${{ inputs.passive-reviews }}
-        INPUT_JOBS: ${{ inputs.jobs }}
-        INPUT_SUMMARY_OUTPUT_FILE: ${{ inputs.summary-output-file }}
-        INPUT_AUTO_FIX: ${{ inputs.auto-fix }}
-        INPUT_SARIF_FILE: ${{ inputs.sarif-file }}
-        INPUT_STRICT: ${{ inputs.strict }}
-      run: |-
-        # An empty input can reach the shell as an unset variable, so default those to ""
-        load-env (
-          [
-            INPUT_STYLE
-            INPUT_EXTENSIONS
-            INPUT_TIDY_CHECKS
-            INPUT_REPO_ROOT
-            INPUT_VERSION
-            INPUT_VERBOSITY
-            INPUT_LINES_CHANGED_ONLY
-            INPUT_FILES_CHANGED_ONLY
-            INPUT_THREAD_COMMENTS
-            INPUT_NO_LGTM
-            INPUT_STEP_SUMMARY
-            INPUT_IGNORE
-            INPUT_IGNORE_TIDY
-            INPUT_IGNORE_FORMAT
-            INPUT_DATABASE
-            INPUT_FILE_ANNOTATIONS
-            INPUT_EXTRA_ARGS
-            INPUT_TIDY_REVIEW
-            INPUT_FORMAT_REVIEW
-            INPUT_PASSIVE_REVIEWS
-            INPUT_JOBS
-            INPUT_SUMMARY_OUTPUT_FILE
-            INPUT_AUTO_FIX
-            INPUT_PR_REVIEW
-            INPUT_SARIF_FILE
-            INPUT_STRICT
-          ]
-          | where {|n| $n not-in $env }
-          | reduce --fold {} {|n, acc| $acc | insert $n "" }
-        )
-        let action_path = $env.GITHUB_ACTION_PATH | path expand
-        $env.UV_INSTALL_DIR = $action_path | path join 'bin'
-        $env.UV_CACHE_DIR = $env.RUNNER_TEMP | path join 'cpp-linter-action-cache'
-        let pr_review = (
-          ($env.INPUT_TIDY_REVIEW | into bool --relaxed)
-          or ($env.INPUT_FORMAT_REVIEW | into bool --relaxed)
-          or ($env.INPUT_PR_REVIEW | into bool --relaxed)
-        )
+        CPP_LINTER_BIN: ${{ steps.install.outputs.bin }}
+        CPP_LINTER_CACHE: ${{ runner.temp }}/cpp-linter-action-cache
+        CPP_LINTER_STYLE: ${{ inputs.style }}
+        CPP_LINTER_EXTENSIONS: ${{ inputs.extensions }}
+        CPP_LINTER_TIDY_CHECKS: ${{ inputs.tidy-checks }}
+        CPP_LINTER_REPO_ROOT: ${{ inputs.repo-root }}
+        CPP_LINTER_CLANG_VERSION: ${{ inputs.version }}
+        CPP_LINTER_VERBOSITY: ${{ inputs.verbosity }}
+        CPP_LINTER_LINES_CHANGED_ONLY: ${{ inputs.lines-changed-only }}
+        CPP_LINTER_FILES_CHANGED_ONLY: ${{ inputs.files-changed-only }}
+        CPP_LINTER_IGNORE: ${{ inputs.ignore }}
+        CPP_LINTER_IGNORE_TIDY: ${{ inputs.ignore-tidy }}
+        CPP_LINTER_IGNORE_FORMAT: ${{ inputs.ignore-format }}
+        CPP_LINTER_DATABASE: ${{ inputs.database }}
+        CPP_LINTER_EXTRA_ARG: ${{ inputs.extra-args }}
+        CPP_LINTER_THREAD_COMMENTS: ${{ inputs.thread-comments }}
+        CPP_LINTER_NO_LGTM: ${{ inputs.no-lgtm }}
+        CPP_LINTER_STEP_SUMMARY: ${{ inputs.step-summary }}
+        CPP_LINTER_SUMMARY_OUTPUT_FILE: ${{ inputs.summary-output-file }}
+        CPP_LINTER_SARIF_FILE: ${{ inputs.sarif-file }}
+        CPP_LINTER_FILE_ANNOTATIONS: ${{ inputs.file-annotations }}
+        CPP_LINTER_PR_REVIEW: >-
+          ${{ inputs.pr-review == 'true' || inputs.pr-review == true
+          || inputs.tidy-review == 'true' || inputs.tidy-review == true
+          || inputs.format-review == 'true' || inputs.format-review == true }}
+        CPP_LINTER_PASSIVE_REVIEWS: ${{ inputs.passive-reviews }}
+        CPP_LINTER_GEN_PATCH: ${{ inputs.auto-fix }}
+        CPP_LINTER_STRICT_EXIT: ${{ inputs.strict }}
+      run: ${{ runner.os == 'Windows' && '& $env:CPP_LINTER_BIN' || '"$CPP_LINTER_BIN"' }}
 
-        mut args = [
-          $"--style=($env.INPUT_STYLE)"
-          $"--extensions=($env.INPUT_EXTENSIONS)"
-          $"--tidy-checks=($env.INPUT_TIDY_CHECKS)"
-          $"--repo-root=($env.INPUT_REPO_ROOT)"
-          $"--version=($env.INPUT_VERSION)"
-          $"--verbosity=($env.INPUT_VERBOSITY)"
-          $"--lines-changed-only=($env.INPUT_LINES_CHANGED_ONLY)"
-          $"--files-changed-only=($env.INPUT_FILES_CHANGED_ONLY)"
-          $"--thread-comments=($env.INPUT_THREAD_COMMENTS)"
-          $"--no-lgtm=($env.INPUT_NO_LGTM)"
-          $"--step-summary=($env.INPUT_STEP_SUMMARY)"
-          $"--ignore=($env.INPUT_IGNORE)"
-          $"--ignore-tidy=($env.INPUT_IGNORE_TIDY)"
-          $"--ignore-format=($env.INPUT_IGNORE_FORMAT)"
-          $"--file-annotations=($env.INPUT_FILE_ANNOTATIONS)"
-          $"--extra-arg=($env.INPUT_EXTRA_ARGS)"
-          $"--pr-review=($pr_review)"
-          $"--passive-reviews=($env.INPUT_PASSIVE_REVIEWS)"
-          $"--strict=($env.INPUT_STRICT)"
-        ]
-        if $env.INPUT_AUTO_FIX == 'true' {
-          $args = ($args | append ['--fix'])
-        }
-        if ($env.INPUT_SUMMARY_OUTPUT_FILE | is-not-empty) {
-          $args = $args | append [$"--summary-output-file=($env.INPUT_SUMMARY_OUTPUT_FILE)"]
-        }
-        if ($env.INPUT_SARIF_FILE | is-not-empty) {
-          $args = $args | append [$"--sarif-file=($env.INPUT_SARIF_FILE)"]
-        }
-        if ($env.INPUT_DATABASE | is-not-empty) {
-          $args = $args | append [$"--database=($env.INPUT_DATABASE)"]
-        }
-        mut uv_args = [run --no-sync --project $action_path --directory (pwd)]
+    # `!cancelled()`: with `strict: true` the step above fails when a check
+    # fails, and actions/cache would only save after a passing job.
+    - name: Save the clang tools
+      if: >-
+        !cancelled()
+        && (inputs.cache-enable == 'true' || inputs.cache-enable == true)
+        && steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/cpp-linter-action-cache
+        key: ${{ steps.cache.outputs.cache-primary-key }}
 
-        let gh_action_debug = $env | get --optional 'ACTIONS_STEP_DEBUG'
-        let action_verbosity = $env.INPUT_VERBOSITY == 'debug'
-        let verbosity = (
-          $action_verbosity
-          or ($gh_action_debug == true)
-          or ($gh_action_debug == 'true')
-        )
-        if $verbosity {
-          $uv_args = $uv_args | append '-v'
-        }
-
-        print $"\n(ansi purple)Running cpp-linter(ansi reset)"
-        ^$'($env.UV_INSTALL_DIR)/uv' ...$uv_args cpp-linter ...$args
-
+    # Only for a branch of this repository: the token cannot push to a fork's
+    # branch, and a tag or other ref is not a branch to push to.
     - name: Auto-commit clang fixes
       # `!cancelled()`: with `strict` (the default) the step above fails whenever
       # there is something to fix, and the fixes must still be committed.
@@ -616,121 +446,35 @@ runs:
         !cancelled()
         && (inputs.auto-fix == 'true' || inputs.auto-fix == true)
         && steps.cpp-linter.outputs.fix-patch-path != ''
-      shell: nu {0}
+        && (github.event.pull_request == null
+            || github.event.pull_request.head.repo.full_name == github.repository)
+        && (github.head_ref != '' || startsWith(github.ref, 'refs/heads/'))
+      shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
+      working-directory: ${{ inputs.repo-root }}
       env:
-        INPUT_REPO_ROOT: ${{ inputs.repo-root }}
-        INPUT_EXTENSIONS: ${{ inputs.extensions }}
-        INPUT_AUTO_FIX_GIT_USER: ${{ inputs.auto-fix-git-user }}
-        INPUT_AUTO_FIX_GIT_EMAIL: ${{ inputs.auto-fix-git-email }}
-        INPUT_AUTO_FIX_COMMIT_MSG: ${{ inputs.auto-fix-commit-msg }}
-        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         FIX_PATCH_PATH: ${{ steps.cpp-linter.outputs.fix-patch-path }}
-      run: |
-        # An empty input can reach the shell as an unset variable, so default those to ""
-        load-env (
-          [
-            INPUT_REPO_ROOT
-            INPUT_EXTENSIONS
-            INPUT_AUTO_FIX_GIT_USER
-            INPUT_AUTO_FIX_GIT_EMAIL
-            INPUT_AUTO_FIX_COMMIT_MSG
-            PR_HEAD_SHA
-            PR_HEAD_REPO
-            FIX_PATCH_PATH
-          ]
-          | where {|n| $n not-in $env }
-          | reduce --fold {} {|n, acc| $acc | insert $n "" }
-        )
-        # The token cannot push to a third-party fork's branch. Check every event
-        # that carries a pull request: under pull_request_target the push below
-        # would otherwise send the fork's commits to this repository, to a branch
-        # named after the fork's branch.
-        let head_sha = $env.PR_HEAD_SHA
-        let head_repo = $env.PR_HEAD_REPO
-        if ($head_sha | is-not-empty) and $head_repo != $env.GITHUB_REPOSITORY {
-          print "::warning title=Auto-fix skipped::auto-fix cannot push to a third-party fork's branch, so no formatting commit was made. Apply clang-format fixes from within the fork or run cpp-linter locally."
-          exit 0
-        }
+        EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        BRANCH: ${{ github.head_ref || github.ref_name }}
+        GIT_USER: ${{ inputs.auto-fix-git-user || github.actor }}
+        GIT_EMAIL: >-
+          ${{ inputs.auto-fix-git-email
+          || format('{0}+{1}@users.noreply.github.com', github.actor_id, github.actor) }}
+        COMMIT_MSG: >-
+          ${{ inputs.auto-fix-commit-msg || 'style: apply clang-format and clang-tidy fixes' }}
+      run: >-
+        ${{ runner.os == 'Windows'
+        && '& "$env:GITHUB_ACTION_PATH/scripts/auto-fix-commit.ps1"'
+        || 'bash "$GITHUB_ACTION_PATH/scripts/auto-fix-commit.sh"' }}
 
-        # Destination branch: the PR head ref, or the pushed branch. Tags and
-        # other refs are skipped so HEAD never lands on refs/heads/<tag>.
-        let head_ref = $env.GITHUB_HEAD_REF
-        let branch = if ($head_ref | is-not-empty) {
-          $head_ref
-        } else if ($env.GITHUB_REF | str starts-with "refs/heads/") {
-          $env.GITHUB_REF_NAME
-        } else {
-          ""
-        }
-        if ($branch | is-empty) {
-          print $"::notice title=Auto-fix skipped::($env.GITHUB_REF) is not a branch or pull request ref; skipping auto-fix commit."
-          exit 0
-        }
-
-        # Only commit on the commit that the destination branch points at: the
-        # pull request head (see the checkout step above), or else the commit
-        # that triggered the workflow. Events without a pull request
-        # (issue_comment, workflow_run, schedule, ...) run for the default
-        # branch. If the workflow checked out something else there, such as a
-        # pull request's head, the push below would put those commits on the
-        # default branch.
-        cd $env.INPUT_REPO_ROOT  # where the repository is checked out
-        let current = (^git rev-parse HEAD | str trim)
-        if ($head_sha | is-not-empty) {
-          if $current != $head_sha {
-            print $"::warning title=Auto-fix skipped::HEAD is ($current), not the pull request head ($head_sha), so no formatting commit was made. auto-fix runs on `push` and `pull_request` events; see https://cpp-linter.github.io/cpp-linter-action/permissions/#auto-fix"
-            exit 0
-          }
-        } else if $current != $env.GITHUB_SHA {
-          print $"::warning title=Auto-fix skipped::HEAD is ($current), not ($env.GITHUB_SHA), the commit that triggered this workflow, so no formatting commit was made. Pushing it would add the checked out commits to ($branch). auto-fix runs on `push` and `pull_request` events; see https://cpp-linter.github.io/cpp-linter-action/permissions/#auto-fix"
-          exit 0
-        }
-
-        # Stage only source files (the configured extensions), so anything else an
-        # earlier step modified stays out of the commit. `git add` aborts on a
-        # pathspec that matches nothing, which most of the default extensions do,
-        # so resolve them to modified tracked files first. Untracked sources
-        # (generated code, CMake's compiler-id files) stay out as well.
-        let path_specs = ($env.INPUT_EXTENSIONS | split row ',' | each { |ext| $"*.($ext | str trim)" })
-        ^git apply $env.FIX_PATCH_PATH
-        let modified = (^git ls-files --modified -- ...$path_specs | lines)
-        ^git add -- ...$modified
-        # Count what got staged: .gitattributes rules (LF/CRLF) can normalize a
-        # modified file back to its committed content.
-        let changed = (
-          ^git status --short --untracked-files=no -- ...$path_specs
-          | lines
-          | each { |line| $line | str substring 3.. }
-        )
-        if ($changed | is-not-empty) {
-          print $"(ansi purple)Committing ($changed | length) formatted file\(s\)(ansi reset)"
-          for file in $changed { print $"  ($file)" }
-          let git_user_name = if ($env.INPUT_AUTO_FIX_GIT_USER | is-empty) {
-            $env.GITHUB_ACTOR
-          } else {
-            $env.INPUT_AUTO_FIX_GIT_USER
-          }
-          let git_user_email = if ($env.INPUT_AUTO_FIX_GIT_EMAIL | is-empty) {
-            $"($env.GITHUB_ACTOR_ID)+($env.GITHUB_ACTOR)@users.noreply.github.com"
-          } else {
-            $env.INPUT_AUTO_FIX_GIT_EMAIL
-          }
-          let git_user = $"user.name=($git_user_name)"
-          let git_email = $"user.email=($git_user_email)"
-          let commit_msg = if ($env.INPUT_AUTO_FIX_COMMIT_MSG | is-empty) {
-            'style: apply clang-format and clang-tidy fixes'
-          } else {
-            $env.INPUT_AUTO_FIX_COMMIT_MSG
-          }
-          ^git -c $git_user -c $git_email commit -m $commit_msg
-          let push_result = (^git push origin $"HEAD:refs/heads/($branch)") | complete
-          if $push_result.exit_code != 0 {
-            let reason = ($push_result.stderr | str replace --all "\n" " " | str trim)
-            print $"::warning title=Auto-fix push failed::($reason) The token used by actions/checkout needs `contents: write` and branch protection must allow the push; see https://cpp-linter.github.io/cpp-linter-action/permissions/#auto-fix"
-          } else {
-            print $"(ansi green)Auto-fix commit pushed successfully(ansi reset)"
-          }
-        } else {
-          print $"(ansi green)No formatting changes to commit(ansi reset)"
-        }
+    - name: Auto-fix skipped for a fork
+      if: >-
+        !cancelled()
+        && (inputs.auto-fix == 'true' || inputs.auto-fix == true)
+        && steps.cpp-linter.outputs.fix-patch-path != ''
+        && github.event.pull_request != null
+        && github.event.pull_request.head.repo.full_name != github.repository
+      shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
+      run: >-
+        echo "::warning title=Auto-fix skipped::auto-fix cannot push to a third-party
+        fork's branch, so no fix commit was made. Apply the fixes from within the fork
+        or run cpp-linter locally."
