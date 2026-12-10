@@ -12,14 +12,15 @@ This is because we first try to use the `apt` package manager to install clang t
 Linux workflows that use a specific [`container`][gh-container-syntax] should ensure that
 the following are installed:
 
-- `curl` and `tar`
+- `bash`, `curl` and `tar` (to install cpp-linter)
+- `wget` (required by LLVM-provided install script)
 - `lsb-release` (required by LLVM-provided install script)
 - `software-properties-common` (required by LLVM-provided install script)
 - `gnupg` (required by LLVM-provided install script)
 
 ```shell
 apt-get update
-apt-get install -y libc6 wget lsb-release software-properties-common gnupg
+apt-get install -y curl ca-certificates wget lsb-release software-properties-common gnupg
 ```
 
 Otherwise, the LLVM-provided bash script will fail to run.
