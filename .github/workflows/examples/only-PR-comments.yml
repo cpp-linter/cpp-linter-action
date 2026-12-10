@@ -28,7 +28,3 @@ jobs:
           # only 'update' a single comment in a pull request's thread. (4)
           # Pull requests from forks get a read-only token, so skip the comment there.
           thread-comments: ${{ github.event.pull_request.head.repo.full_name == github.repository && 'update' }}
-
-      - name: Fail fast?!
-        if: steps.linter.outputs.checks-failed > 0
-        run: exit 1

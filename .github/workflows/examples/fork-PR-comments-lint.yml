@@ -29,7 +29,9 @@ jobs:
           thread-comments: false # this job's token is read-only. (5)
           summary-output-file: ${{ runner.temp }}/cpp-linter-comment/comment.md
 
+      # The step above fails when a check fails, so run these anyway.
       - name: Save the pull request number
+        if: ${{ !cancelled() }}
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
@@ -37,11 +39,8 @@ jobs:
           echo "$PR_NUMBER" > "$RUNNER_TEMP/cpp-linter-comment/pr-number.txt"
 
       - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
         with:
           name: cpp-linter-comment
           path: ${{ runner.temp }}/cpp-linter-comment/
           retention-days: 7
-
-      - name: Fail fast?!
-        if: steps.linter.outputs.checks-failed > 0
-        run: exit 1

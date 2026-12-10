@@ -63,7 +63,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           pr-review: true
-          strict: true
 ```
 
 - The action uses your `.clang-format` and `.clang-tidy`, the newest clang tools (`version:
@@ -72,8 +71,8 @@ jobs:
 - On pull requests it posts one thread comment and updates it on each push, writes a step
   summary, and adds annotations to the diff view. `pr-review` also posts the fixes as review
   suggestions. The comment and the review need `pull-requests: write`.
-- `strict: true` fails the step when any check fails. Without it the step passes, and a later
-  step can read the `checks-failed` output instead.
+- The step fails when any check fails. Set `strict: false` to let it pass, and read the
+  `checks-failed` output instead.
 - `auto-fix` commits the clang-format and clang-tidy fixes to the branch and needs
   `contents: write`.
 - Pull requests from forks get a read-only token: annotations still appear, but the thread
