@@ -51,6 +51,14 @@ features go into v3.
 +          pr-review: true
 ```
 
+v3 fails the step when any check fails. To keep the v2 behavior, where the step passes and a
+later step reads [`checks-failed`][checks-failed], add `strict: false`:
+
+```yaml
+        with:
+          strict: false
+```
+
 Then check the sections below for the inputs your workflow sets.
 
 ## Renamed or merged inputs
@@ -72,7 +80,6 @@ The old names can still be given together. Reviews are enabled if any of them is
 
 | Input | What it does |
 |---|---|
-| [`strict`][strict] | `true` fails the step when any check fails. The outputs are still set, so a step that reads [`checks-failed`][checks-failed] only to fail the job can be removed. |
 | [`sarif-file`][sarif-file] | Writes the clang-tidy findings to a SARIF file. Upload it with `github/codeql-action/upload-sarif` to see them in the Security tab. See the "GitHub code scanning" [recipe](examples/index.md). |
 
 ## Changed defaults
@@ -86,6 +93,7 @@ The old names can still be given together. Reviews are enabled if any of them is
 | [`step-summary`][step-summary] | `false` | `true` |
 | [`version`][version] | `21` | `latest`, the newest major version that cpp-linter can install (23 with cpp-linter 2.0) |
 | [`auto-fix-commit-msg`][auto-fix-commit-msg] | `style: apply clang-format fixes` | `style: apply clang-format and clang-tidy fixes` |
+| [`strict`][strict] | not available: the step always passes | `true`: the step fails when any check fails. The outputs are still set, so a step that reads [`checks-failed`][checks-failed] only to fail the job can be removed. |
 
 To keep the v2 behavior of an input, set it to its v2 default. A workflow that already sets an
 input is not affected by its new default.

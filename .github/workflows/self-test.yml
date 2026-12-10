@@ -72,6 +72,8 @@ jobs:
           file-annotations: ${{ runner.os == 'Linux' && matrix.clang-version == '16' }}
           step-summary: ${{ matrix.clang-version == '16' }}
           extra-args: -std=c++14 -Wall
+          # The demo files have findings on purpose; report them below instead of failing.
+          strict: false
 
       - name: Fail fast?!
         # if: ${{ !contains(fromJSON('["0", ""]'), steps.linter.outputs.checks-failed) }}
@@ -131,6 +133,8 @@ jobs:
           thread-comments: false
           file-annotations: false
           step-summary: false
+          # There is something to fix, so the default `strict: true` would fail this step.
+          strict: false
 
       - name: Assert auto-fix committed the formatting changes
         env:

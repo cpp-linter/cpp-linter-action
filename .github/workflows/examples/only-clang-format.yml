@@ -22,7 +22,3 @@ jobs:
         with:
           style: 'file'  # Use .clang-format config file. (1)
           tidy-checks: '-*' # disable clang-tidy checks. (2)
-
-      - name: Fail fast?!
-        if: steps.linter.outputs.clang-format-checks-failed > 0
-        run: exit 1
