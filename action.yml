@@ -327,14 +327,15 @@ inputs:
     default: ''
   strict:
     description: |-
-      Set this to `true` to fail the step when any check fails.
+      Fail the step when any check fails. This is the default.
 
-      By default, the step passes even when checks fail, and a workflow reads the
-      [`checks-failed`](#checks-failed) output to decide what to do. With `strict: true`,
-      the outputs are still set before the step fails, so a later step that runs
+      The outputs are still set before the step fails, so a later step that runs
       `if: always()` or `if: failure()` can read them.
+
+      Set this to `false` to let the step pass even when checks fail. A workflow can then
+      read the [`checks-failed`](#checks-failed) output to decide what to do, as with v2.
     required: false
-    default: 'false'
+    default: 'true'
 outputs:
   checks-failed:
     description: An integer that can be used as a boolean value to indicate if any checks failed by clang-tidy and clang-format.
@@ -439,8 +440,8 @@ runs:
     # Only for a branch of this repository: the token cannot push to a fork's
     # branch, and a tag or other ref is not a branch to push to.
     - name: Auto-commit clang fixes
-      # `!cancelled()`: with `strict: true` the step above fails whenever there is
-      # something to fix, and the fixes must still be committed.
+      # `!cancelled()`: with `strict` (the default) the step above fails whenever
+      # there is something to fix, and the fixes must still be committed.
       if: >-
         !cancelled()
         && (inputs.auto-fix == 'true' || inputs.auto-fix == true)

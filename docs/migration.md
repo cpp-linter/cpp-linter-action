@@ -51,6 +51,19 @@ features go into v3.
 +          pr-review: true
 ```
 
+v3 fails the step when any check fails. To keep the v2 behavior, where the step passes and a
+later step reads [`checks-failed`][checks-failed], add `strict: false`:
+
+```yaml
+        with:
+          strict: false
+```
+
+With the default, the steps after the action are skipped when a check fails, unless they set an
+`if:`. Give `if: ${{ !cancelled() }}` to each step that must still run, such as one that uploads a
+comment, a patch or a SARIF file. The v2 "PR comments from forks" recipe needs it on its save and
+upload steps, or no comment is posted when there are findings.
+
 Then check the sections below for the inputs your workflow sets.
 
 ## Renamed or merged inputs
@@ -72,7 +85,6 @@ The old names can still be given together. Reviews are enabled if any of them is
 
 | Input | What it does |
 |---|---|
-| [`strict`][strict] | `true` fails the step when any check fails. The outputs are still set, so a step that reads [`checks-failed`][checks-failed] only to fail the job can be removed. |
 | [`sarif-file`][sarif-file] | Writes the clang-tidy findings to a SARIF file. Upload it with `github/codeql-action/upload-sarif` to see them in the Security tab. See the "GitHub code scanning" [recipe](examples/index.md). |
 
 ## Changed defaults
@@ -86,6 +98,7 @@ The old names can still be given together. Reviews are enabled if any of them is
 | [`step-summary`][step-summary] | `false` | `true` |
 | [`version`][version] | `21` | `latest`, the newest major version that cpp-linter can install (23 with cpp-linter 2.0) |
 | [`auto-fix-commit-msg`][auto-fix-commit-msg] | `style: apply clang-format fixes` | `style: apply clang-format and clang-tidy fixes` |
+| [`strict`][strict] | not available: the step passes when checks fail | `true`: the step fails when any check fails. The outputs are still set, so a step that reads [`checks-failed`][checks-failed] only to fail the job can be removed. |
 
 To keep the v2 behavior of an input, set it to its v2 default. A workflow that already sets an
 input is not affected by its new default.
@@ -99,7 +112,7 @@ projects set them to. If you have no `.clang-format` or `.clang-tidy` file, the 
 from v2: set `style: llvm`, or the v2 list of checks, to keep them.
 
 The thread comment needs the `pull-requests: write` [permission][permissions]. Without it, v3 logs
-a warning and the step still passes. Set `thread-comments: false` if you don't want the comment.
+a warning, and the missing permission does not fail the step. Set `thread-comments: false` if you don't want the comment.
 
 With `latest`, the clang tools move to a new major version when a cpp-linter release adds one, and
 a new major version can report new findings. To keep the results stable, set
