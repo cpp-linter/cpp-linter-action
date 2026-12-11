@@ -1,0 +1,6 @@
+{
+  "url": "https://context7.com/cpp-linter/cpp-linter-action",
+  "public_key": "pk_u528XdcFFnB13gFlEqEJc",
+  "excludeFolders": ["docs/overrides", "docs/examples/demo"],
+  "excludeFiles": ["CONTRIBUTING.md", "contributing-guidelines.md", "README.rst"]
+}
