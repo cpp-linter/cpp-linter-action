@@ -37,6 +37,7 @@ reviews (with [`tidy-review`][tidy-review] or [`format-review`][format-review]).
 [Documentation](https://cpp-linter.github.io/cpp-linter-action/) ·
 [Marketplace](https://github.com/marketplace/actions/c-c-linter) ·
 [Get started](https://cpp-linter.github.io/getting-started/#on-every-pull-request) ·
+[AI coding agents](https://cpp-linter.github.io/ai-coding-agents/) ·
 [Discussions](https://github.com/orgs/cpp-linter/discussions)
 
 > [!NOTE]
