@@ -4,26 +4,16 @@ v3 runs the `cpp-linter` binary from the [cpp-linter-rs releases][cpp-linter-rs-
 checked against the SHA-256 pinned in this action. It needs no Python, and nothing is added to the
 PATH environment variable. The action's steps run in `bash`, or in `pwsh` on Windows.
 
-## On Linux runners
+## In a container
 
-We only support Linux runners using a Debian-based Linux OS (like Ubuntu and many others).
-This is because we first try to use the `apt` package manager to install clang tools.
-
-Linux workflows that use a specific [`container`][gh-container-syntax] should ensure that
-the following are installed:
-
-- `bash`, `curl` and `tar` (to install cpp-linter)
-- `wget` (required by LLVM-provided install script)
-- `lsb-release` (required by LLVM-provided install script)
-- `software-properties-common` (required by LLVM-provided install script)
-- `gnupg` (required by LLVM-provided install script)
+Linux jobs that use a [`container`][gh-container-syntax] need `bash`, `tar`, and `curl` or `wget`
+in the image to install cpp-linter. Images such as `ubuntu` and `debian` have no `curl` or `wget`,
+and `alpine` has no `bash`:
 
 ```shell
-apt-get update
-apt-get install -y curl ca-certificates wget lsb-release software-properties-common gnupg
+apt-get update && apt-get install -y curl ca-certificates  # ubuntu, debian
+apk add bash curl                                           # alpine
 ```
-
-Otherwise, the LLVM-provided bash script will fail to run.
 
 ## Where clang tools come from
 

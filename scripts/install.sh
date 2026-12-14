@@ -25,7 +25,16 @@ if [ ! -x "$exe" ]; then
   url="https://github.com/cpp-linter/cpp-linter-rs/releases/download/cpp-linter/v$version/$asset"
   echo "Downloading $url"
   tmp="$(mktemp -d)"
-  curl -fsSL --retry 3 -o "$tmp/$asset" "$url"
+  # Container images such as ubuntu and debian ship without curl; the v2
+  # docs told container users to install wget, so accept either.
+  if command -v curl > /dev/null; then
+    curl -fsSL --retry 3 -o "$tmp/$asset" "$url"
+  elif command -v wget > /dev/null; then
+    wget -q --tries=3 -O "$tmp/$asset" "$url"
+  else
+    echo "::error title=curl or wget required::Install curl or wget to download cpp-linter, for example with \`apt-get install -y curl ca-certificates\` in a container job."
+    exit 1
+  fi
 
   expected="$(awk -v name="$asset" '$2 == name { print $1 }' "$sums")"
   if command -v sha256sum > /dev/null; then
