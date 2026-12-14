@@ -40,7 +40,13 @@ reviews (with [`pr-review`][pr-review]).
 [Documentation](https://cpp-linter.github.io/cpp-linter-action/) ·
 [Marketplace](https://github.com/marketplace/actions/c-c-linter) ·
 [Get started](https://cpp-linter.github.io/getting-started/#on-every-pull-request) ·
+[AI coding agents](https://cpp-linter.github.io/ai-coding-agents/) ·
 [Discussions](https://github.com/orgs/cpp-linter/discussions)
+
+> [!NOTE]
+> v3 runs cpp-linter v2, a rewrite in Rust. Moving from `@v2`? See the
+> [migration guide](https://cpp-linter.github.io/cpp-linter-action/migration/).
+> `@v2` keeps working and gets bug fixes only.
 
 ## Quick start
 
@@ -218,9 +224,13 @@ Projects from these organizations run cpp-linter-action on their default branch:
 
 [<img src="https://avatars.githubusercontent.com/u/2232217?s=40&v=4" width="20" height="20" alt=""> AWS](https://github.com/aws) ·
 [<img src="https://avatars.githubusercontent.com/u/47359?s=40&v=4" width="20" height="20" alt=""> Apache](https://github.com/apache) ·
+[<img src="https://avatars.githubusercontent.com/u/288276?s=40&v=4" width="20" height="20" alt=""> NumPy](https://github.com/numpy) ·
 [<img src="https://avatars.githubusercontent.com/u/6210390?s=40&v=4" width="20" height="20" alt=""> Samsung](https://github.com/samsung) ·
 [<img src="https://avatars.githubusercontent.com/u/1416818?s=40&v=4" width="20" height="20" alt=""> Bloomberg](https://github.com/bloomberg) ·
 [<img src="https://avatars.githubusercontent.com/u/55295994?s=40&v=4" width="20" height="20" alt=""> Qualcomm](https://github.com/qualcomm) ·
+[<img src="https://avatars.githubusercontent.com/u/5921419?s=40&v=4" width="20" height="20" alt=""> LLNL](https://github.com/llnl) ·
+[<img src="https://avatars.githubusercontent.com/u/107954215?s=40&v=4" width="20" height="20" alt=""> IREE](https://github.com/iree-org) ·
+[<img src="https://avatars.githubusercontent.com/u/99483952?s=40&v=4" width="20" height="20" alt=""> OpenFeature](https://github.com/open-feature) ·
 [<img src="https://avatars.githubusercontent.com/u/19211038?s=40&v=4" width="20" height="20" alt=""> Nextcloud](https://github.com/nextcloud) ·
 [<img src="https://avatars.githubusercontent.com/u/85452089?s=40&v=4" width="20" height="20" alt=""> CachyOS](https://github.com/CachyOS) ·
 [<img src="https://avatars.githubusercontent.com/u/58793052?s=40&v=4" width="20" height="20" alt=""> Jupyter Xeus](https://github.com/jupyter-xeus) ·
@@ -234,7 +244,7 @@ The [showcase](https://cpp-linter.github.io/showcase/) lists more projects that 
 ## Sponsors
 
 cpp-linter is maintained by two volunteers. [Sponsor the project](https://cpp-linter.github.io/sponsor/)
-through [Open Collective](https://opencollective.com/cpp-linter). [Silver and Gold sponsors](https://cpp-linter.github.io/sponsor/#sponsor-tiers)
+through [GitHub Sponsors](https://github.com/sponsors/cpp-linter) or [Open Collective](https://opencollective.com/cpp-linter). [Silver and Gold sponsors](https://cpp-linter.github.io/sponsor/#sponsor-tiers)
 get their logo here.
 
 ## Contributing
