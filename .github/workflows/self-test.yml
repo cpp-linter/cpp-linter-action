@@ -5,16 +5,16 @@ on:
     branches: [main]
     paths:
       - 'action.yml'
-      - '.python-version'
-      - 'uv.lock'
+      - 'cpp-linter.sha256'
+      - 'scripts/**'
       - 'docs/examples/demo/**'
       - '.github/workflows/self-test.yml'
   pull_request:
     branches: [main]
     paths:
       - 'action.yml'
-      - '.python-version'
-      - 'uv.lock'
+      - 'cpp-linter.sha256'
+      - 'scripts/**'
       - 'docs/examples/demo/**'
       - '.github/workflows/self-test.yml'
   # pull_request_target:

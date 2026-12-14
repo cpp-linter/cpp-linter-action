@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -286,50 +286,11 @@ wheels = [
 ]
 
 [[package]]
-name = "cpp-linter"
-version = "2.0.0rc27"
-source = { registry = "https://test.pypi.org/simple/" }
-sdist = { url = "https://test-files.pythonhosted.org/packages/0e/50/71d512140370af71ae15e153a1b18b5d83bb82000226c3de9fbc02ad1612/cpp_linter-2.0.0rc27.tar.gz", hash = "sha256:a50baa7dc97ee4e2e0ccdf49212269b83d64c54a311bfd809a2eee738bc99996", size = 194434, upload-time = "2026-11-24T22:34:41.107Z" }
-wheels = [
-    { url = "https://test-files.pythonhosted.org/packages/66/f6/3608fc83aa2a2ae53b8d900499b668d6885062462a04e5c47555bb754809/cpp_linter-2.0.0rc27-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:de7319fbf320e5498c32f3d78e173120b422bd0e276d83f9bec30c595f38354e", size = 4722917, upload-time = "2026-11-24T22:33:56.887Z" },
-    { url = "https://test-files.pythonhosted.org/packages/e1/d9/c5c265cfb0cb6f15eccb1c8c207d82a71bf75e03063dca990fc62d913e29/cpp_linter-2.0.0rc27-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:77f8e0a26833b3994ee747013b88fc391eb917e2bc8cd221fa45f58f5b2d9da0", size = 4412879, upload-time = "2026-11-24T22:33:58.518Z" },
-    { url = "https://test-files.pythonhosted.org/packages/99/90/bdda211edebb14e9ef952e9a340d2794dda2283d9ab2a3c96db4be0e1ebf/cpp_linter-2.0.0rc27-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:ed420c2e16be437b35ebe37489bd4e9b341322bf829b321f879bab0ab66bf452", size = 4597450, upload-time = "2026-11-24T22:33:59.998Z" },
-    { url = "https://test-files.pythonhosted.org/packages/7d/39/736d34ea15adc7d12e647bb50cb60491d3b5511031f9bbc25e39333d01ee/cpp_linter-2.0.0rc27-cp310-abi3-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:0d209c75bb2d8358146bbf7682dc367754616dc321dbc27884aeb6746a02d119", size = 4490326, upload-time = "2026-11-24T22:34:01.553Z" },
-    { url = "https://test-files.pythonhosted.org/packages/af/4e/9acdc49f233a8e48b7347804baaa67d793b4d4b6476897f94291451acf6c/cpp_linter-2.0.0rc27-cp310-abi3-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:efb4017db537de0b6fe7a6bd0e896e6bad6bec148c881fc80db280545fcee4bd", size = 4749771, upload-time = "2026-11-24T22:34:03.229Z" },
-    { url = "https://test-files.pythonhosted.org/packages/9f/27/df0a068c8c4ef0f2fa9d7caa936c7bd2729ab0c7cc49f7039a8209cf1473/cpp_linter-2.0.0rc27-cp310-abi3-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:2fa92a4ac92f9499441456c6d8adf84eafd16fdbfe1c9e72eb0af97b81e9ea4b", size = 4660738, upload-time = "2026-11-24T22:34:05.393Z" },
-    { url = "https://test-files.pythonhosted.org/packages/b4/cb/e377da916c004af54530e4cddf3a90658a71ea9ecf80e4ef2c7fccd0ae63/cpp_linter-2.0.0rc27-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:b5827faed9b1e43cdd0796e9313b97064886acfd0312e3166eca36791c6859ff", size = 4903345, upload-time = "2026-11-24T22:34:07.097Z" },
-    { url = "https://test-files.pythonhosted.org/packages/c4/4e/d90f1ec18b739ef8f0c32e2e89d215c84c51b6a0e51aa810f4e5c06cefdd/cpp_linter-2.0.0rc27-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:ac6460e740a0a34e54611a1d504224d70c4c56a1c71e1bfac941ea97d9d1af75", size = 221069, upload-time = "2026-11-24T22:34:08.485Z" },
-    { url = "https://test-files.pythonhosted.org/packages/3e/92/b980a039b2c07d96233cd9fba5c9eeb0e46d2101b840e334037f045d9a56/cpp_linter-2.0.0rc27-cp310-abi3-musllinux_1_2_armv7l.whl", hash = "sha256:46959538da53cb56c2ebf1913af576c46324ec37bbeff0afc9fed8732823a64c", size = 221797, upload-time = "2026-11-24T22:34:09.746Z" },
-    { url = "https://test-files.pythonhosted.org/packages/d3/03/4e77de6a7239745112fec8d4961e68a6016fa020eb9fb36e0474c5df4ec7/cpp_linter-2.0.0rc27-cp310-abi3-musllinux_1_2_i686.whl", hash = "sha256:ae7fbfeccd383c0a4252fd5123f8a400af56fd12c011a37e1c8118049b9b73fe", size = 242287, upload-time = "2026-11-24T22:34:11.085Z" },
-    { url = "https://test-files.pythonhosted.org/packages/ae/44/22afbd284953579245dc89ad492d8fc3d804c2072bc6ba677b7c8a2baecc/cpp_linter-2.0.0rc27-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:203ded102ba98dd5721ec6e13419f8c7099c04d435fce8584acd865c12ae6c16", size = 227439, upload-time = "2026-11-24T22:34:12.674Z" },
-    { url = "https://test-files.pythonhosted.org/packages/58/70/6633f20faadba7214654ddf2d0eca38336b9b41aea638fb45754150f9249/cpp_linter-2.0.0rc27-cp310-abi3-win32.whl", hash = "sha256:453cb4e7e5982a908efc5ce25c08dfa3ea6b74fc405e41ec606dfd9aa6bdf033", size = 4091773, upload-time = "2026-11-24T22:34:13.966Z" },
-    { url = "https://test-files.pythonhosted.org/packages/97/b1/48b4c69971ba3d9dc8065e57e34dacd5036710ab78f6e76c47954c964b2f/cpp_linter-2.0.0rc27-cp310-abi3-win_amd64.whl", hash = "sha256:bfa76dc1b048db849c608dc78fff9893f87738499d16cafdc89ab553735ab09e", size = 4770867, upload-time = "2026-11-24T22:34:15.491Z" },
-    { url = "https://test-files.pythonhosted.org/packages/73/3f/d3d54f1ee2a5769aad0a908ce74c7c0b7afac8391566ea51e7b35f9058f7/cpp_linter-2.0.0rc27-cp311-abi3-win_arm64.whl", hash = "sha256:9582eb22111a8b59d38080765d38caa3ec3129d27bb6956f186ae7b23a6dab3d", size = 4611995, upload-time = "2026-11-24T22:34:17.3Z" },
-    { url = "https://test-files.pythonhosted.org/packages/af/9a/ce0b4b46e867a1711d5334f0a4b030ce08f2be721279d4351c468a8ff3bb/cpp_linter-2.0.0rc27-cp315-abi3.abi3t-macosx_10_12_x86_64.whl", hash = "sha256:3afca76f164004d8654ca054fb94a76570205f7d83eeea647b957602d93f479f", size = 4722900, upload-time = "2026-11-24T22:34:19.082Z" },
-    { url = "https://test-files.pythonhosted.org/packages/38/c6/7cbf4e8f9c0726aad2e955bfa3e76e13b23288b593eb39796f183cbf827f/cpp_linter-2.0.0rc27-cp315-abi3.abi3t-macosx_11_0_arm64.whl", hash = "sha256:8418f83e1e3d9a5c19b833c796137c6a393afbe00931f93754891f777ca03eaa", size = 4411511, upload-time = "2026-11-24T22:34:20.587Z" },
-    { url = "https://test-files.pythonhosted.org/packages/3d/47/c09b6d197e40287c2cd76c4a067de47a4be5f177501973431b29e61d6fd2/cpp_linter-2.0.0rc27-cp315-abi3.abi3t-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:f3c3d7e116932307a99d853c5dc216a7d414a7a364a6fc2271ce57a7753c268b", size = 4594973, upload-time = "2026-11-24T22:34:22.124Z" },
-    { url = "https://test-files.pythonhosted.org/packages/fd/7c/72881738bb8b251bc3cf68fa16318812fbafd940eecaeecee865de68150f/cpp_linter-2.0.0rc27-cp315-abi3.abi3t-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:d15237020a9b236a585698d85308b26c965615396914a344a9a341fe35e696be", size = 4488459, upload-time = "2026-11-24T22:34:23.665Z" },
-    { url = "https://test-files.pythonhosted.org/packages/46/3d/ec3ff4b8bca2c1ca68a942da6b1da11de15a42d24b0cf36ad61823800260/cpp_linter-2.0.0rc27-cp315-abi3.abi3t-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:d7a68690c874e10549611c1c503cedf60a3d0cbc676ecbd829ed00e68e62de5f", size = 4748587, upload-time = "2026-11-24T22:34:25.276Z" },
-    { url = "https://test-files.pythonhosted.org/packages/7e/a2/9a2601294b968c1faa04a7a828ea1a098b07a6be292bc05de1fee142d7b0/cpp_linter-2.0.0rc27-cp315-abi3.abi3t-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:a5f62c4d167abde295969942711e84df6a02b9031e5d03cf60e87bb6ee17833e", size = 4656360, upload-time = "2026-11-24T22:34:27.06Z" },
-    { url = "https://test-files.pythonhosted.org/packages/54/5c/94d38db4d2699e61e4fe222861a593cb65174fcb9d348f87c2128a229039/cpp_linter-2.0.0rc27-cp315-abi3.abi3t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:63b8adbad141c26e722f62ac38a4d4850ac33a83ead6da28b17cf168c0e40a9e", size = 4902261, upload-time = "2026-11-24T22:34:28.669Z" },
-    { url = "https://test-files.pythonhosted.org/packages/e0/6c/1ef06c32dd9263f1296fbe6c068aa633b76ba37feb17d8807e1eb24dd886/cpp_linter-2.0.0rc27-cp315-abi3.abi3t-musllinux_1_2_aarch64.whl", hash = "sha256:75b8072c1674ffea74741b5d1fa48ee2add755ba0a78cd2c67e70a538e69773c", size = 219409, upload-time = "2026-11-24T22:34:29.992Z" },
-    { url = "https://test-files.pythonhosted.org/packages/8b/43/7b80e40d41c07b4edaf43433820762556cd6a7d714d1305f78387109e5d0/cpp_linter-2.0.0rc27-cp315-abi3.abi3t-musllinux_1_2_armv7l.whl", hash = "sha256:f95e74440585e2930d99092d77d4daee506a3145428c1460e1acdf7f254e1c3a", size = 220787, upload-time = "2026-11-24T22:34:32.224Z" },
-    { url = "https://test-files.pythonhosted.org/packages/2a/59/82791233b868b5506808a46fb78144fa358088468ef67d4524ce341db445/cpp_linter-2.0.0rc27-cp315-abi3.abi3t-musllinux_1_2_i686.whl", hash = "sha256:ec3dcc519e423c66ff90dbd4c333a0ec2e8bf9647365086f875af3c328b5e3d8", size = 240677, upload-time = "2026-11-24T22:34:33.461Z" },
-    { url = "https://test-files.pythonhosted.org/packages/7f/ec/f8a1bcac8c1190133e2ff85ac1600168adf6df7e74d39c7f5876ac66cab0/cpp_linter-2.0.0rc27-cp315-abi3.abi3t-musllinux_1_2_x86_64.whl", hash = "sha256:81701987c7edad3bde48b44eedb92d5a4b695e86f218beb0475d00a9f55f0bd0", size = 225893, upload-time = "2026-11-24T22:34:34.628Z" },
-    { url = "https://test-files.pythonhosted.org/packages/d3/85/df12c2a1b260d4f8a8a05e1815ce5c79dbd989ae3401f6371e75ebd3df54/cpp_linter-2.0.0rc27-cp315-abi3.abi3t-win32.whl", hash = "sha256:2a3bbea9333bb2c6f08dca3b151e52542a74c6c9ee93d9022d2d3dbc6954b39b", size = 4091610, upload-time = "2026-11-24T22:34:35.895Z" },
-    { url = "https://test-files.pythonhosted.org/packages/2a/b2/bfa1af8322a819f4b7e8e1a2bce12a31a3c4809320f9c0ab1ecab0e4b661/cpp_linter-2.0.0rc27-cp315-abi3.abi3t-win_amd64.whl", hash = "sha256:6b2cb1b727df784732bfdf51e57702386104c31859919270525c3c1c93653c46", size = 4768335, upload-time = "2026-11-24T22:34:37.677Z" },
-    { url = "https://test-files.pythonhosted.org/packages/4f/70/dcd3f29e1d1662b03eb3b85049af3101eeea537c7e162af1f1fac8ba19b1/cpp_linter-2.0.0rc27-cp315-abi3.abi3t-win_arm64.whl", hash = "sha256:75b2e3e6e9663605ae342d1b32c918944049529a173c6caeee58d9287dbc0c23", size = 4608457, upload-time = "2026-11-24T22:34:39.67Z" },
-]
-
-[[package]]
 name = "cpp-linter-action"
 version = "0.0.0+private.virtual"
 source = { virtual = "." }
 
 [package.dev-dependencies]
-action = [
-    { name = "cpp-linter" },
-]
 dev = [
     { name = "mypy" },
     { name = "pre-commit" },
@@ -347,7 +308,6 @@ docs = [
 [package.metadata]
 
 [package.metadata.requires-dev]
-action = [{ name = "cpp-linter", specifier = "==2.0.0rc27", index = "https://test.pypi.org/simple/" }]
 dev = [
     { name = "mypy", specifier = ">=2.4.0" },
     { name = "pre-commit", specifier = ">=4.6.2" },
