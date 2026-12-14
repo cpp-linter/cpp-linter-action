@@ -1,4 +1,4 @@
-site_name: C/C++ Linter Action
+site_name: cpp-linter-action
 site_description: "A GitHub Action that runs clang-format and clang-tidy on the C/C++ files a pull request changes."
 site_url: "https://cpp-linter.github.io/cpp-linter-action"
 repo_url: "https://github.com/cpp-linter/cpp-linter-action"
@@ -8,7 +8,7 @@ edit_uri: "edit/main/docs/"
 exclude_docs: |
   overrides/
 nav:
-  - index.md
+  - Home: index.md
   - inputs-outputs.md
   - pr-review-caveats.md
   - permissions.md
