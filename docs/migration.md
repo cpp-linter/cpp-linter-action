@@ -129,6 +129,10 @@ If no matching tools are installed, v3 tries the runner's package manager first,
 then the static binaries built by cpp-linter. A blank string still uses the installed tools, and a
 path still points to a custom install location.
 
+v3 no longer needs Python, uv or Nushell on the runner. It downloads the cpp-linter binary with
+`bash`, `curl` and `tar`, or with `pwsh` on Windows. GitHub-hosted runners have these. Containers
+and self-hosted runners need them too, see [Required tools](required-tools.md).
+
 ## Fixes include clang-tidy
 
 In v2, [`auto-fix`][auto-fix] commits clang-format fixes only.
