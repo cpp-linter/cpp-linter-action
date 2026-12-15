@@ -7,12 +7,12 @@ PATH environment variable. The action's steps run in `bash`, or in `pwsh` on Win
 ## In a container
 
 Linux jobs that use a [`container`][gh-container-syntax] need `bash`, `tar`, and `curl` or `wget`
-in the image to install cpp-linter. Images such as `ubuntu` and `debian` have no `curl` or `wget`,
-and `alpine` has no `bash`:
+in the image to install cpp-linter, and [`auto-fix`](inputs-outputs.md#auto-fix) also needs `git`.
+Images such as `ubuntu` and `debian` have no `curl` or `wget`, and `alpine` has no `bash`:
 
 ```shell
-apt-get update && apt-get install -y curl ca-certificates  # ubuntu, debian
-apk add bash curl                                           # alpine
+apt-get update && apt-get install -y curl ca-certificates git  # ubuntu, debian
+apk add bash curl git                                           # alpine
 ```
 
 ## Where clang tools come from

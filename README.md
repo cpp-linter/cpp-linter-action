@@ -189,11 +189,9 @@ clang-format:
 
 ## Supported runners
 
-Linux, macOS and Windows runners are supported. On Linux, we only support a Debian-based Linux OS
-(like Ubuntu and many others), because we first try to use the `apt` package manager to install
-clang tools. Linux workflows that use a specific [`container`][gh-container-syntax] need a few
-packages installed first. [Required tools][tools-doc] lists them and the sources each runner
-installs the clang tools from.
+Linux, macOS and Windows runners are supported, on x64 and arm64. Workflows that use a
+[`container`][gh-container-syntax] need a few packages in the image. [Required tools][tools-doc]
+lists them and the sources each runner installs the clang tools from.
 
 ## Add a badge
 
