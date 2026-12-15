@@ -17,14 +17,6 @@ on:
       - 'scripts/**'
       - 'docs/examples/demo/**'
       - '.github/workflows/self-test.yml'
-  # pull_request_target:
-  #   branches: [main]
-  #   paths:
-  #     - 'action.yml'
-  #     - '.python-version'
-  #     - 'uv.lock'
-  #     - 'docs/examples/demo/**'
-  #     - '.github/workflows/self-test.yml'
 
 jobs:
   test:
