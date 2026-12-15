@@ -8,13 +8,19 @@ dependencies = []
 dev = [
     "mypy>=2.4.0",
     "pre-commit>=4.6.2",
-    "ruff>=0.17.1",
+    "ruff>=0.17.6",
 ]
 docs = [
     "markdown-gfm-admonition>=0.1.1",
-    "mkdocs>=1.6.1",
+    "mkdocs-ng>=1.11.4",
     "mkdocs-gen-files>=0.6.1",
-    "mkdocs-include-markdown-plugin>=7.3.0",
-    "mkdocs-material>=9.7.7",
-    "pyyaml>=6.0.3",
+    "mkdocs-include-markdown-plugin>=7.3.2",
+    "mkdocs-ng-material>=9.8.2",
+    "pyyaml>=6.0.4",
 ]
+
+[tool.uv]
+# mkdocs-ng and mkdocs-ng-material replace mkdocs and mkdocs-material, which
+# are no longer maintained. The plugins still depend on "mkdocs"; mkdocs-ng
+# provides it, so keep the upstream package out.
+override-dependencies = ["mkdocs; sys_platform == 'never'"]
