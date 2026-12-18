@@ -80,10 +80,10 @@ with mkdocs_gen_files.open(FILENAME, "w") as io_doc:
 
     assert "outputs" in b_dict
     doc += (
-        "\n## Outputs\n\nThis action creates 4 output variables. Even if the linting "
-        "checks fail for source files this action will still pass, but users' CI "
-        "workflows can use this action's outputs to exit the workflow early if that is "
-        "desired.\n"
+        "\n## Outputs\n\nThis action creates 4 output variables. They are also set "
+        "when the step fails: with [`strict`](#strict) (the default), the step fails "
+        "when a check fails and later steps are skipped, so give a step that reads "
+        "these outputs `if: ${{ !cancelled() }}`, or set `strict: false`.\n"
     )
     for action_output, output_metadata in b_dict["outputs"].items():
         doc += f"\n### `{action_output}`\n\n"

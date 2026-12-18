@@ -351,7 +351,8 @@ outputs:
       The path to the patch file with the fixes from clang-tidy and clang-format,
       which can be applied with `git apply`.
       Set when a patch was generated: with [`auto-fix`](#auto-fix), and also with
-      [`pr-review`](#pr-review), whose suggestions come from the same patch.
+      [`pr-review`](#pr-review) on a pull request event, whose suggestions come from
+      the same patch.
     value: ${{ steps.cpp-linter.outputs.fix-patch-path }}
 runs:
   using: "composite"

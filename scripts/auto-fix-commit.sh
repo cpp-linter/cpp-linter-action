@@ -15,6 +15,11 @@ if [ "$current" != "$EXPECTED_HEAD" ]; then
   exit 0
 fi
 
+# A file that an earlier step staged would go into the fix commit too.
+if ! git diff --cached --quiet; then
+  echo "::warning title=Auto-fix skipped::Files were already staged before the fixes, so no fix commit was made to keep them out of it."
+  exit 0
+fi
 # --index stages exactly the files in the patch, so nothing else that an
 # earlier step changed goes into the commit.
 if ! git apply --index "$FIX_PATCH_PATH"; then
@@ -29,7 +34,10 @@ if git diff --cached --quiet; then
 fi
 echo "Committing the fixes in:"
 git diff --cached --name-only | sed 's/^/  /'
-git -c "user.name=$GIT_USER" -c "user.email=$GIT_EMAIL" commit --quiet -m "$COMMIT_MSG"
+if ! git -c "user.name=$GIT_USER" -c "user.email=$GIT_EMAIL" commit --quiet -m "$COMMIT_MSG"; then
+  echo "::warning title=Auto-fix skipped::git commit failed (a commit hook may have rejected it), so nothing was pushed."
+  exit 0
+fi
 if reason="$(git push origin "HEAD:refs/heads/$BRANCH" 2>&1)"; then
   echo "Auto-fix commit pushed to $BRANCH"
 else

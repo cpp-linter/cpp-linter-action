@@ -13,6 +13,12 @@ if ($current -ne $env:EXPECTED_HEAD) {
     exit 0
 }
 
+# A file that an earlier step staged would go into the fix commit too.
+git diff --cached --quiet
+if ($LASTEXITCODE -ne 0) {
+    Write-Output "::warning title=Auto-fix skipped::Files were already staged before the fixes, so no fix commit was made to keep them out of it."
+    exit 0
+}
 # --index stages exactly the files in the patch, so nothing else that an
 # earlier step changed goes into the commit.
 git apply --index $env:FIX_PATCH_PATH
@@ -30,6 +36,10 @@ if ($LASTEXITCODE -eq 0) {
 Write-Output "Committing the fixes in:"
 git diff --cached --name-only | ForEach-Object { "  $_" }
 git -c "user.name=$env:GIT_USER" -c "user.email=$env:GIT_EMAIL" commit --quiet -m $env:COMMIT_MSG
+if ($LASTEXITCODE -ne 0) {
+    Write-Output "::warning title=Auto-fix skipped::git commit failed (a commit hook may have rejected it), so nothing was pushed."
+    exit 0
+}
 $reason = git push origin "HEAD:refs/heads/$env:BRANCH" 2>&1
 if ($LASTEXITCODE -eq 0) {
     Write-Output "Auto-fix commit pushed to $env:BRANCH"
