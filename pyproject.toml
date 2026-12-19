@@ -8,15 +8,15 @@ dependencies = []
 dev = [
     "mypy>=2.4.0",
     "pre-commit>=4.6.2",
-    "ruff>=0.17.6",
+    "ruff>=0.17.7",
 ]
 docs = [
     "markdown-gfm-admonition>=0.1.1",
-    "mkdocs-ng>=1.11.4",
+    "mkdocs-ng>=1.12.0",
     "mkdocs-gen-files>=0.6.1",
     "mkdocs-include-markdown-plugin>=7.3.2",
     "mkdocs-ng-material>=9.8.2",
-    "pyyaml>=6.0.4",
+    "pyyaml>=6.0.5",
 ]
 
 [tool.uv]
