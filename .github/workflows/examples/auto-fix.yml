@@ -16,7 +16,7 @@ jobs:
         # runs. To have the auto-fix commit re-checked by CI, check out and run
         # the action with a GitHub App token; see the permissions docs.
 
-      - uses: cpp-linter/cpp-linter-action@v2
+      - uses: cpp-linter/cpp-linter-action@v3
         id: linter
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -24,7 +24,4 @@ jobs:
           style: 'file'  # Use .clang-format config file. (2)
           tidy-checks: '-*'  # disable clang-tidy. (3)
           auto-fix: 'true'  # auto-apply clang-format fixes. (1)
-
-      - name: Fail fast?!
-        if: steps.linter.outputs.clang-format-checks-failed > 0
-        run: exit 1
+          thread-comments: false  # the token can't comment (pull-requests: read)

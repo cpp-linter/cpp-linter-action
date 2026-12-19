@@ -1,0 +1,7 @@
+# cpp-linter 2.0.0 (https://github.com/cpp-linter/cpp-linter-rs/releases/tag/cpp-linter/v2.0.0)
+efd45eb6cbd72f26b709fe41caf1ef5345544491b52239b66468535b56d4ac16  cpp-linter-aarch64-apple-darwin.tar.gz
+e632f18a29c10e76b9b3565dd840067e93ea40595647bd033d11500da0de563d  cpp-linter-aarch64-pc-windows-msvc.zip
+56ea7568a2d7c44b650050fa35f30b209b57003e3d16272b2553f9a2c0f20d65  cpp-linter-aarch64-unknown-linux-musl.tar.gz
+0626b817dc6fa0560586b5c75faf1d51b523dbfe278c1f5a61b351ca771c7f77  cpp-linter-x86_64-apple-darwin.tar.gz
+878cb4c154be073d1a797c784b15ae41e3d8bd89ca93362ae5854687bcd1429c  cpp-linter-x86_64-pc-windows-msvc.zip
+04e704da11959d85761d0ca1fa787170483d11ae100a1b1b0945ee596b1f0e6d  cpp-linter-x86_64-unknown-linux-musl.tar.gz

@@ -1,61 +1,36 @@
 # Required Tools
 
-As of v2.16.0, this action uses
+v3 runs the `cpp-linter` binary from the [cpp-linter-rs releases][cpp-linter-rs-releases],
+checked against the SHA-256 pinned in this action. It needs no Python, and nothing is added to the
+PATH environment variable. The action's steps run in `bash`, or in `pwsh` on Windows.
 
-- [nushell] for cross-platform compatible scripting
-- [uv] for driving a Python virtual environment
+## In a container
 
-This action installs [nushell] and [uv] automatically.
-Only [nushell] is added to the PATH environment variable.
-[uv], and any standalone Python distribution it downloads, are not added to the PATH environment variable.
-
-## On Linux runners
-
-We only support Linux runners using a Debian-based Linux OS (like Ubuntu and many others).
-This is because we first try to use the `apt` package manager to install clang tools.
-
-Linux workflows that use a specific [`container`][gh-container-syntax] should ensure that
-the following are installed:
-
-- GLIBC (v2.32 or later)
-- `wget` or `curl`
-- `lsb-release` (required by LLVM-provided install script)
-- `software-properties-common` (required by LLVM-provided install script)
-- `gnupg` (required by LLVM-provided install script)
+Linux jobs that use a [`container`][gh-container-syntax] need `bash`, `tar`, and `curl` or `wget`
+in the image to install cpp-linter, and [`auto-fix`](inputs-outputs.md#auto-fix) also needs `git`.
+Images such as `ubuntu` and `debian` have no `curl` or `wget`, and `alpine` has no `bash`:
 
 ```shell
-apt-get update
-apt-get install -y libc6 wget lsb-release software-properties-common gnupg
+apt-get update && apt-get install -y curl ca-certificates git  # ubuntu, debian
+apk add bash curl git                                           # alpine
 ```
 
-Otherwise, [nushell] and/or the LLVM-provided bash script will fail to run.
+## Where clang tools come from
 
-If installing clang tools fails using the `apt` package manager, then
-we alternatively try the following sources in order:
+The `version` input is resolved on every runner by trying these sources in order
+(whichever succeeds first):
 
-1. Static binaries that we built ourselves; see [cpp-linter/clang-tools-pip] project for more detail.
-2. PyPI Packages [clang-tidy][clang-tidy-wheel] and/or [clang-format][clang-format-wheel]
+1. A `clang-format`/`clang-tidy` already installed on the runner whose version satisfies `version`.
+2. A version that cpp-linter downloaded earlier and kept in its cache.
+3. The system package manager:
+    - Linux: `apt` (falling back to LLVM's official apt repository), `dnf`, `pacman`, or Homebrew
+    - macOS: Homebrew
+    - Windows: Chocolatey or winget
+4. PyPI packages [clang-tidy][clang-tidy-wheel] and/or [clang-format][clang-format-wheel]
+5. Static binaries that we build ourselves; see the [cpp-linter/clang-tools-static-binaries] project.
 
-## On macOS runners
-
-The specified `version` of `clang-format` and `clang-tidy` is installed via
-the following sources in order (whichever succeeds first):
-
-1. Homebrew
-2. Static binaries that we built ourselves; see [cpp-linter/clang-tools-pip] project for more detail.
-3. PyPI Packages [clang-tidy][clang-tidy-wheel] and/or [clang-format][clang-format-wheel]
-
-## On Windows runners
-
-For Windows runners, we use clang tools installed via
-the following sources in order (whichever succeeds first):
-
-1. Static binaries that we built ourselves; see [cpp-linter/clang-tools-pip] project for more detail.
-2. PyPI Packages [clang-tidy][clang-tidy-wheel] and/or [clang-format][clang-format-wheel]
-
-[nushell]: https://www.nushell.sh/
-[uv]: https://docs.astral.sh/uv/
-[cpp-linter/clang-tools-pip]: https://github.com/cpp-linter/clang-tools-pip
+[cpp-linter-rs-releases]: https://github.com/cpp-linter/cpp-linter-rs/releases
+[cpp-linter/clang-tools-static-binaries]: https://github.com/cpp-linter/clang-tools-static-binaries
 [gh-container-syntax]: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idcontainer
 [clang-tidy-wheel]: https://pypi.org/project/clang-tidy
 [clang-format-wheel]: https://pypi.org/project/clang-format

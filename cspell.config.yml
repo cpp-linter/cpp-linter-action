@@ -18,14 +18,16 @@ words:
   - mypy
   - Neta
   - Nextcloud
-  - nushell
+  - pacman
   - pymdownx
   - pymdown
   - pyyaml
+  - sarif
   - superfences
   - stylesheet
   - twemoji
   - venv
+  - winget
   - Zondax
 ignorePaths:
   - .gitattributes

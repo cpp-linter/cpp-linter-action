@@ -3,22 +3,25 @@
 [file-annotations]: https://cpp-linter.github.io/cpp-linter-action/inputs-outputs/#file-annotations
 [thread-comments]: https://cpp-linter.github.io/cpp-linter-action/inputs-outputs/#thread-comments
 [step-summary]: https://cpp-linter.github.io/cpp-linter-action/inputs-outputs/#step-summary
-[tidy-review]: https://cpp-linter.github.io/cpp-linter-action/inputs-outputs/#tidy-review
-[format-review]: https://cpp-linter.github.io/cpp-linter-action/inputs-outputs/#format-review
+[pr-review]: https://cpp-linter.github.io/cpp-linter-action/inputs-outputs/#pr-review
 
 [io-doc]: https://cpp-linter.github.io/cpp-linter-action/inputs-outputs
 [recipes-doc]: https://cpp-linter.github.io/cpp-linter-action/examples
+[migration-doc]: https://cpp-linter.github.io/cpp-linter-action/migration
 [permissions-doc]: https://cpp-linter.github.io/cpp-linter-action/permissions
 [app-token-doc]: https://cpp-linter.github.io/cpp-linter-action/permissions/#github-app-token
 [tools-doc]: https://cpp-linter.github.io/cpp-linter-action/required-tools
 
-[format-annotations-preview]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/annotations-clang-format.png
-[tidy-annotations-preview]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/annotations-clang-tidy.png
-[thread-comment-preview]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/comment.png
-[step-summary-preview]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/step-summary.png
-[tidy-review-preview]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/tidy-review.png
-[format-review-preview]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/format-review.png
-[format-suggestion-preview]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/format-suggestion.png
+[annotations-diff-light]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/annotations-diff-light.png#gh-light-mode-only
+[annotations-diff-dark]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/annotations-diff-dark.png#gh-dark-mode-only
+[annotations-summary-light]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/annotations-summary-light.png#gh-light-mode-only
+[annotations-summary-dark]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/annotations-summary-dark.png#gh-dark-mode-only
+[thread-comment-light]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/thread-comment-light.png#gh-light-mode-only
+[thread-comment-dark]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/thread-comment-dark.png#gh-dark-mode-only
+[step-summary-light]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/step-summary-light.png#gh-light-mode-only
+[step-summary-dark]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/step-summary-dark.png#gh-dark-mode-only
+[pr-review-light]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/pr-review-light.png#gh-light-mode-only
+[pr-review-dark]: https://raw.githubusercontent.com/cpp-linter/cpp-linter-action/main/docs/images/pr-review-dark.png#gh-dark-mode-only
 
 <!--README-start-->
 
@@ -31,7 +34,7 @@
 A GitHub Action that checks the C and C++ files a pull request changes with clang-format and
 clang-tidy, and reports the findings as [`file-annotations`][file-annotations],
 [`thread-comments`][thread-comments], a workflow [`step-summary`][step-summary] and pull request
-reviews (with [`tidy-review`][tidy-review] or [`format-review`][format-review]).
+reviews (with [`pr-review`][pr-review]).
 
 [Website](https://cpp-linter.github.io/) ·
 [Documentation](https://cpp-linter.github.io/cpp-linter-action/) ·
@@ -41,12 +44,9 @@ reviews (with [`tidy-review`][tidy-review] or [`format-review`][format-review]).
 [Discussions](https://github.com/orgs/cpp-linter/discussions)
 
 > [!NOTE]
-> `cpp-linter/cpp-linter-action@v2` runs cpp-linter v1 (Python) and gets bug fixes only.
-> v3 will run cpp-linter v2, a rewrite in Rust that is in release candidate stage
-> ([what changes in cpp-linter v2](https://cpp-linter.github.io/cpp-linter-rs/migration/)).
-> Workflows that use `@v2` keep working as they are, and nothing changes until you move to `@v3`.
-> Follow [the v3 tracking issue](https://github.com/cpp-linter/cpp-linter-action/issues/283) for
-> progress.
+> v3 runs cpp-linter v2, a rewrite in Rust. Moving from `@v2`? See the
+> [migration guide](https://cpp-linter.github.io/cpp-linter-action/migration/).
+> `@v2` keeps working and gets bug fixes only.
 
 ## Quick start
 
@@ -64,31 +64,26 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v7
-      - uses: cpp-linter/cpp-linter-action@v2
-        id: linter
+      - uses: cpp-linter/cpp-linter-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          version: '21'
-          style: file
-          tidy-checks: ''
-          format-review: true
-      - name: Fail on lint errors
-        if: steps.linter.outputs.checks-failed > 0
-        run: exit 1
+          pr-review: true
 ```
 
-- `style: file` and `tidy-checks: ''` use your `.clang-format` and `.clang-tidy`. `version` takes
-  an LLVM major from 12 to 23; `21` is the default.
-- Annotations in the diff view are on by default. `format-review`, `tidy-review` and
-  `thread-comments` are opt-in and need `pull-requests: write`; turn on one of the two reviews, not
-  both. `auto-fix` commits the clang-format fixes to the branch and needs `contents: write`.
-- The action does not fail the job by itself; the last step does, using the `checks-failed`
-  output.
-- Pull requests from forks get a read-only token: annotations still appear, but `thread-comments`
-  and reviews need a write token, so they are not posted (the log shows a 403 error). To comment
-  on them anyway, see the [PR comments from forks recipe][recipes-doc]. Draft pull requests get no
-  review.
+- The action uses your `.clang-format` and `.clang-tidy`, the newest clang tools (`version:
+  latest`), and checks only the lines the pull request changes. See
+  [Migrating to v3][migration-doc] for every default that changed.
+- On pull requests it posts one thread comment and updates it on each push, writes a step
+  summary, and adds annotations to the diff view. `pr-review` also posts the fixes as review
+  suggestions. The comment and the review need `pull-requests: write`.
+- The step fails when any check fails. Set `strict: false` to let it pass, and read the
+  `checks-failed` output instead.
+- `auto-fix` commits the clang-format and clang-tidy fixes to the branch and needs
+  `contents: write`.
+- Pull requests from forks get a read-only token: annotations still appear, but the thread
+  comment and the review are not posted (the log shows a 403 error). To comment on them anyway,
+  see the [PR comments from forks recipe][recipes-doc]. Draft pull requests get no review.
 
 ## Usage
 
@@ -103,7 +98,7 @@ Set `thread-comments` to post the findings as a comment in the pull request thre
 `update`, the action updates its existing comment instead of posting a new one:
 
 ```yaml
-      - uses: cpp-linter/cpp-linter-action@v2
+      - uses: cpp-linter/cpp-linter-action@v3
         id: linter
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -115,21 +110,23 @@ Set `thread-comments` to post the findings as a comment in the pull request thre
           thread-comments: ${{ github.event.pull_request.head.repo.full_name == github.repository && 'update' }}
 ```
 
-### Auto-fix clang-format issues
+### Auto-fix clang-format and clang-tidy issues
 
-Set `auto-fix: 'true'` and the action applies `clang-format -i` to the files with style
-issues and commits the result to the branch:
+Set `auto-fix: 'true'` and the action applies the clang-format fixes and the clang-tidy fixes
+(from the checks that offer one) and commits the result to the branch. clang-tidy fixes can
+change what the code does, so review the commit; set `tidy-checks: '-*'` to commit only
+formatting fixes:
 
 ```yaml
     steps:
       - uses: actions/checkout@v7
-      - uses: cpp-linter/cpp-linter-action@v2
+      - uses: cpp-linter/cpp-linter-action@v3
         id: linter
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           style: 'file'
-          auto-fix: 'true'  # automatically fix format issues
+          auto-fix: 'true'  # automatically fix format and tidy issues
 ```
 
 On `pull_request` events `actions/checkout` checks out the merge commit, so the action switches
@@ -164,49 +161,43 @@ See [GitHub App token][app-token-doc] for the setup steps.
 
 Using [`file-annotations`][file-annotations]:
 
-#### clang-format annotations
+#### In the pull request's changed files
 
-![clang-format annotations][format-annotations-preview]
+![clang-tidy annotation][annotations-diff-light]
+![clang-tidy annotation][annotations-diff-dark]
 
-#### clang-tidy annotations
+#### In the workflow run summary
 
-![clang-tidy annotations][tidy-annotations-preview]
+![annotations in the workflow run summary][annotations-summary-light]
+![annotations in the workflow run summary][annotations-summary-dark]
 
 ### Thread Comment
 
 Using [`thread-comments`][thread-comments]:
 
-![sample thread-comment][thread-comment-preview]
+![sample thread-comment][thread-comment-light]
+![sample thread-comment][thread-comment-dark]
 
 ### Step Summary
 
 Using [`step-summary`][step-summary]:
 
-![step summary][step-summary-preview]
+![step summary][step-summary-light]
+![step summary][step-summary-dark]
 
 ### Pull Request Review
 
-#### Only clang-tidy
+Using [`pr-review`][pr-review], one review holds the suggestions from both clang-tidy and
+clang-format:
 
-Using [`tidy-review`][tidy-review]:
-
-![sample tidy-review][tidy-review-preview]
-
-#### Only clang-format
-
-Using [`format-review`][format-review]:
-
-![sample format-review][format-review-preview]
-
-![sample format-suggestion][format-suggestion-preview]
+![sample pr-review][pr-review-light]
+![sample pr-review][pr-review-dark]
 
 ## Supported runners
 
-Linux, macOS and Windows runners are supported. On Linux, we only support a Debian-based Linux OS
-(like Ubuntu and many others), because we first try to use the `apt` package manager to install
-clang tools. Linux workflows that use a specific [`container`][gh-container-syntax] need a few
-packages installed first. [Required tools][tools-doc] lists them and the sources each runner
-installs the clang tools from.
+Linux, macOS and Windows runners are supported, on x64 and arm64. Workflows that use a
+[`container`][gh-container-syntax] need a few packages in the image. [Required tools][tools-doc]
+lists them and the sources each runner installs the clang tools from.
 
 ## Add a badge
 

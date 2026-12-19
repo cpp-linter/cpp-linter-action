@@ -5,26 +5,18 @@ on:
     branches: [main]
     paths:
       - 'action.yml'
-      - '.python-version'
-      - 'uv.lock'
+      - 'cpp-linter.sha256'
+      - 'scripts/**'
       - 'docs/examples/demo/**'
       - '.github/workflows/self-test.yml'
   pull_request:
     branches: [main]
     paths:
       - 'action.yml'
-      - '.python-version'
-      - 'uv.lock'
+      - 'cpp-linter.sha256'
+      - 'scripts/**'
       - 'docs/examples/demo/**'
       - '.github/workflows/self-test.yml'
-  # pull_request_target:
-  #   branches: [main]
-  #   paths:
-  #     - 'action.yml'
-  #     - '.python-version'
-  #     - 'uv.lock'
-  #     - 'docs/examples/demo/**'
-  #     - '.github/workflows/self-test.yml'
 
 jobs:
   test:
@@ -62,6 +54,7 @@ jobs:
         with:
           style: file
           files-changed-only: false
+          lines-changed-only: false
           # to ignore all build folder contents
           ignore: build|venv
           database: build
@@ -71,6 +64,8 @@ jobs:
           file-annotations: ${{ runner.os == 'Linux' && matrix.clang-version == '16' }}
           step-summary: ${{ matrix.clang-version == '16' }}
           extra-args: -std=c++14 -Wall
+          # The demo files have findings on purpose; report them below instead of failing.
+          strict: false
 
       - name: Fail fast?!
         # if: ${{ !contains(fromJSON('["0", ""]'), steps.linter.outputs.checks-failed) }}
@@ -102,7 +97,7 @@ jobs:
       pull-requests: read
     runs-on: ubuntu-latest
     env:
-      EXPECTED_MSG: 'style: apply clang-format fixes [self-test]'
+      EXPECTED_MSG: 'style: apply clang-format and clang-tidy fixes [self-test]'
       EXPECTED_AUTHOR: 'cpp-linter-self-test <self-test@users.noreply.github.com>'
     steps:
       - name: Checkout
@@ -113,6 +108,9 @@ jobs:
       - name: Self test auto-fix
         uses: ./
         id: linter
+        # The default `strict: true` fails this step because there is something to fix;
+        # the next step checks that, and that the fixes were still committed.
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -134,8 +132,14 @@ jobs:
       - name: Assert auto-fix committed the formatting changes
         env:
           FORMAT_CHECKS_FAILED: ${{ steps.linter.outputs.clang-format-checks-failed }}
+          LINTER_OUTCOME: ${{ steps.linter.outcome }}
         run: |
           set -euo pipefail
+
+          if [ "$LINTER_OUTCOME" != "failure" ]; then
+            echo "::error title=auto-fix::the step ended with '$LINTER_OUTCOME'; with the default strict it must fail"
+            exit 1
+          fi
 
           echo "::group::Tip commit after auto-fix"
           git --no-pager log -1 --pretty=fuller --stat
@@ -171,9 +175,10 @@ jobs:
             exit 1
           fi
 
+          # The outputs count the findings from before the fix.
           failed="$FORMAT_CHECKS_FAILED"
-          if [ "${failed:-0}" != "0" ]; then
-            echo "::error title=auto-fix::clang-format still reports $failed issue(s) after auto-fix"
+          if [ "${failed:-0}" = "0" ]; then
+            echo "::error title=auto-fix::clang-format-checks-failed is 0, but auto-fix committed changes"
             exit 1
           fi
 

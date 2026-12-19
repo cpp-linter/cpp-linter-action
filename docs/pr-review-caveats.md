@@ -5,8 +5,7 @@
 [hiding a comment]: https://docs.github.com/en/communities/moderating-comments-and-conversations/managing-disruptive-comments#hiding-a-comment
 [resolve a conversion]: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/commenting-on-a-pull-request#resolving-conversations
 
-[tidy-review]: inputs-outputs.md#tidy-review
-[format-review]: inputs-outputs.md#format-review
+[pr-review]: inputs-outputs.md#pr-review
 [lines-changed-only]: inputs-outputs.md#lines-changed-only
 [style]: inputs-outputs.md#style
 
@@ -38,11 +37,9 @@ The feature is auto-disabled for
 ## Posts a new review on each run
 Clang-tidy and clang-format suggestions are shown in 1 Pull Request review.
 
-- Users are encouraged to choose either [`tidy-review`][tidy-review] or [`format-review`][format-review].
-  Enabling both will likely show duplicate or similar suggestions.
-  Remember, clang-tidy can be configured to use the same [`style`][style] that clang-format accepts.
-  There is no current implementation to combine suggestions from both tools (clang-tidy kind of
-  does that anyway).
+- [`pr-review`][pr-review] posts the suggestions from both tools in that one review.
+  Fixes from clang-tidy are formatted with the same [`style`][style] as clang-format, so the
+  suggestions of the two tools agree.
 - Each generated review is specific to the commit that triggered the Continuous Integration
   workflow.
 - Outdated reviews are dismissed but not marked as resolved.
