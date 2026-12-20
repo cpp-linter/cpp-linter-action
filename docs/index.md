@@ -1,5 +1,5 @@
 ---
-title: C/C++ linter for pull requests
+title: C/C++ linter for GitHub/Gitea Actions
 description: A GitHub Action that runs clang-format and clang-tidy on the C/C++ files a pull request changes, with annotations, review suggestions and a thread comment.
 ---
 
