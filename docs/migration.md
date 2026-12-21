@@ -125,8 +125,8 @@ before it runs, and [`version`][version] takes a major version from 12 to 23.
 
 In v3, cpp-linter installs the tools itself, and only the ones it needs for the files it found.
 [`version`][version] also takes a version requirement, such as `18.1.8`, `=18.1.8` or `>=17, <20`.
-If no matching tools are installed, v3 tries the runner's package manager first, then PyPI wheels,
-then the static binaries built by cpp-linter. A blank string still uses the installed tools, and a
+If no matching tools are installed, v3 downloads PyPI wheels, or else the static binaries built by
+cpp-linter. A blank string still uses the installed tools, and a
 path still points to a custom install location.
 
 v3 no longer needs Python, uv or Nushell on the runner. It downloads the cpp-linter binary with
