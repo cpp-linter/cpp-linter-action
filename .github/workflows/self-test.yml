@@ -67,6 +67,10 @@ jobs:
           # The demo files have findings on purpose; report them below instead of failing.
           strict: false
 
+      - name: Assert the workspace is back on the commit of this run
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
       - name: Fail fast?!
         # if: ${{ !contains(fromJSON('["0", ""]'), steps.linter.outputs.checks-failed) }}
         shell: bash

@@ -129,8 +129,7 @@ formatting fixes:
           auto-fix: 'true'  # automatically fix format and tidy issues
 ```
 
-On `pull_request` events `actions/checkout` checks out the merge commit, so the action switches
-the workspace to the pull request's head commit before it lints and commits.
+The fix is committed on the pull request's head commit, which stays checked out after the action.
 
 > [!TIP]
 > Commits pushed with the default `GITHUB_TOKEN` do not start new workflow runs,

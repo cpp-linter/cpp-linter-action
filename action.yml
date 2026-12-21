@@ -194,6 +194,9 @@ inputs:
 
       clang-format findings are not part of the SARIF file.
 
+      On `pull_request` events the pull request's head commit stays checked out after the
+      action, so that the upload reports the findings for the commit they were found in.
+
       > [!NOTE]
       > A relative path is relative to the workspace, where the step runs.
     required: false
@@ -265,10 +268,10 @@ inputs:
       what the code does, so review the commit. To commit only clang-format
       fixes, disable clang-tidy with [`tidy-checks: '-*'`](#tidy-checks).
 
-      On `pull_request` events the action checks out the pull request's head
-      commit before linting: the default checkout is the merge commit, and a fix
-      committed on it would carry that merge into the branch. Pull requests from
-      forks are skipped.
+      On `pull_request` events the fix is committed on the pull request's head
+      commit, which stays checked out after the action: a fix committed on the
+      default checkout, the merge commit, would carry that merge into the branch.
+      Pull requests from forks are skipped.
 
       On other events the fix is committed only when the checked out commit is
       the one that triggered the workflow (`GITHUB_SHA`). If the workflow checked
@@ -380,19 +383,22 @@ runs:
         path: ${{ runner.temp }}/cpp-linter-action-cache
         key: ${{ steps.install.outputs.cache-key }}
 
-    - name: Check out the pull request head for auto-fix
-      if: >-
-        (inputs.auto-fix == 'true' || inputs.auto-fix == true)
-        && github.event_name == 'pull_request'
-        && github.event.pull_request.head.repo.full_name == github.repository
+    # The default checkout is the merge commit, where a changed line can have
+    # another number than in the pull request (see scripts/switch-commit.sh).
+    - name: Check out the pull request head
+      id: pr-head
+      if: github.event_name == 'pull_request'
       shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
-      working-directory: ${{ inputs.repo-root }}
       env:
-        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        REPO_ROOT: ${{ inputs.repo-root }}
+        FROM: ${{ github.sha }}
+        TO: ${{ github.event.pull_request.head.sha }}
+        ON_FAILURE: >-
+          If the base branch changed the same files, cpp-linter can check the wrong lines.
       run: >-
         ${{ runner.os == 'Windows'
-        && '& "$env:GITHUB_ACTION_PATH/scripts/checkout-pr-head.ps1"'
-        || 'bash "$GITHUB_ACTION_PATH/scripts/checkout-pr-head.sh"' }}
+        && '& "$env:GITHUB_ACTION_PATH/scripts/switch-commit.ps1"'
+        || 'bash "$GITHUB_ACTION_PATH/scripts/switch-commit.sh"' }}
 
     # Every input reaches cpp-linter as an environment variable
     # (CPP_LINTER_<option>), so the inputs are never pasted into a script.
@@ -484,3 +490,25 @@ runs:
         echo "::warning title=Auto-fix skipped::auto-fix cannot push to a third-party
         fork's branch, so no fix commit was made. Apply the fixes from within the fork
         or run cpp-linter locally."
+
+    # Later steps expect the commit that the workflow checked out. Two cases
+    # stay on the pull request head: the auto-fix commit is made there, and
+    # github/codeql-action/upload-sarif reports the findings for the commit
+    # that is checked out.
+    - name: Check out the merge commit again
+      if: >-
+        always()
+        && steps.pr-head.outputs.switched == 'true'
+        && inputs.sarif-file == ''
+        && !((inputs.auto-fix == 'true' || inputs.auto-fix == true)
+             && github.event.pull_request.head.repo.full_name == github.repository)
+      shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
+      env:
+        REPO_ROOT: ${{ inputs.repo-root }}
+        FROM: ${{ github.event.pull_request.head.sha }}
+        TO: ${{ github.sha }}
+        ON_FAILURE: The next steps see the pull request head.
+      run: >-
+        ${{ runner.os == 'Windows'
+        && '& "$env:GITHUB_ACTION_PATH/scripts/switch-commit.ps1"'
+        || 'bash "$GITHUB_ACTION_PATH/scripts/switch-commit.sh"' }}
