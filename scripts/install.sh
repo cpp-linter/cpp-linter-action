@@ -61,5 +61,5 @@ clang_version="${CLANG_VERSION:-}"
 {
   echo "bin=$exe"
   echo "version=$version"
-  echo "cache-key=cpp-linter-action_$RUNNER_OS-${RUNNER_ARCH}_${version}_clang-${clang_version//,/;}"
+  echo "cache-key=cpp-linter-action-tools_$RUNNER_OS-${RUNNER_ARCH}_${version}_clang-${clang_version//,/;}"
 } >> "$GITHUB_OUTPUT"

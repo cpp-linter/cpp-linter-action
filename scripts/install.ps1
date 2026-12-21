@@ -48,5 +48,5 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 New-Item -ItemType Directory -Path $env:CPP_LINTER_CACHE -Force | Out-Null
 # A cache key cannot contain commas, which a version requirement can.
 $clangVersion = "$env:CLANG_VERSION" -replace ',', ';'
-$key = "cpp-linter-action_$($env:RUNNER_OS)-$($env:RUNNER_ARCH)_$($version)_clang-$clangVersion"
+$key = "cpp-linter-action-tools_$($env:RUNNER_OS)-$($env:RUNNER_ARCH)_$($version)_clang-$clangVersion"
 "bin=$exe", "version=$version", "cache-key=$key" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
