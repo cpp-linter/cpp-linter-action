@@ -17,6 +17,9 @@ apt-get update && apt-get install -y curl ca-certificates git  # ubuntu, debian
 apk add bash curl git                                           # alpine
 ```
 
+clang-tidy also needs the headers that the code includes. For the C++ standard library, install
+a compiler, for example the `g++` package.
+
 ## Where clang tools come from
 
 The `version` input is resolved on every runner by trying these sources in order
