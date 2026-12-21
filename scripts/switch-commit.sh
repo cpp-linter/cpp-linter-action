@@ -21,10 +21,15 @@ git() {
     -c "credential.$GITHUB_SERVER_URL.helper="'!f() { test $1 = get && echo username=x-access-token && echo password=$GITHUB_TOKEN; }; f' \
     "$@"
 }
-export GIT_TERMINAL_PROMPT=0
+export GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=Never
 
 cd "$REPO_ROOT" || exit 0
-if [ "$(git rev-parse HEAD)" != "$FROM" ]; then
+# git can be missing, or older than the support for `-c safe.directory`.
+if ! head="$(git rev-parse HEAD)"; then
+  echo "::warning title=Checkout failed::git could not read the checked out commit, so the workspace is left as is. $ON_FAILURE"
+  exit 0
+fi
+if [ "$head" != "$FROM" ]; then
   echo "The checked out commit is not $FROM, so it is left as is"
   exit 0
 fi
@@ -37,7 +42,9 @@ fi
 if ! git cat-file -e "$TO" 2> /dev/null; then
   git fetch --quiet --no-tags --depth=1 origin "$TO"
 fi
-if reason="$(git checkout --quiet --detach "$TO" 2>&1)"; then
+# Not the exit status of `git checkout`: it is the one of a post-checkout hook.
+reason="$(git checkout --quiet --detach "$TO" 2>&1)"
+if [ "$(git rev-parse HEAD)" = "$TO" ]; then
   echo "Checked out $TO"
   echo "switched=true" >> "$GITHUB_OUTPUT"
 else

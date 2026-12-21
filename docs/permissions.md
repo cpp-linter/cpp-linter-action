@@ -57,6 +57,16 @@ action uses the `GITHUB_TOKEN` environment variable to fetch the head commit, wh
 `contents: read`. If the checkout fails, or git refuses it because of local changes,
 cpp-linter checks the merge commit and the log shows a warning.
 
+If the workflow generates files for clang-tidy, such as the compilation
+[`database`](inputs-outputs.md#database), generate them from the head commit too. Otherwise a
+pull request that is behind its base branch can fail with "file not found" errors:
+
+```yaml
+- uses: actions/checkout@v7
+  with:
+    ref: ${{ github.event.pull_request.head.sha }}
+```
+
 ## Thread Comments
 
 The [`thread-comments`](inputs-outputs.md#thread-comments) feature requires the following permissions:

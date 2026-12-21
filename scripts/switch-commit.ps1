@@ -15,12 +15,23 @@
 $helper = '!f() { test $1 = get && echo username=x-access-token && echo password=$GITHUB_TOKEN; }; f'
 $config = @('-c', 'safe.directory=*', '-c', "credential.$env:GITHUB_SERVER_URL.helper=$helper")
 $env:GIT_TERMINAL_PROMPT = '0'
+$env:GCM_INTERACTIVE = 'Never'
 
 if (-not (Test-Path $env:REPO_ROOT)) {
     exit 0
 }
 Set-Location $env:REPO_ROOT
-if ((git @config rev-parse HEAD) -ne $env:FROM) {
+# A missing git would stop the script, and the action with it.
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    Write-Output "::warning title=Checkout failed::git is not installed, so the workspace is left as is. $env:ON_FAILURE"
+    exit 0
+}
+$head = git @config rev-parse HEAD
+if ($LASTEXITCODE -ne 0) {
+    Write-Output "::warning title=Checkout failed::git could not read the checked out commit, so the workspace is left as is. $env:ON_FAILURE"
+    exit 0
+}
+if ($head -ne $env:FROM) {
     Write-Output "The checked out commit is not $env:FROM, so it is left as is"
     exit 0
 }
@@ -35,8 +46,9 @@ git @config cat-file -e $env:TO 2> $null
 if ($LASTEXITCODE -ne 0) {
     git @config fetch --quiet --no-tags --depth=1 origin $env:TO
 }
+# Not the exit status of `git checkout`: it is the one of a post-checkout hook.
 $reason = git @config checkout --quiet --detach $env:TO 2>&1
-if ($LASTEXITCODE -eq 0) {
+if ((git @config rev-parse HEAD) -eq $env:TO) {
     Write-Output "Checked out $env:TO"
     "switched=true" >> $env:GITHUB_OUTPUT
 } else {
