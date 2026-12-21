@@ -6,7 +6,7 @@
 set -uo pipefail
 
 # Only commit on the commit that the destination branch points at: the
-# pull request head (see checkout-pr-head.sh), or else the commit that
+# pull request head (see switch-commit.sh), or else the commit that
 # triggered the workflow. Otherwise the push would add whatever else was
 # checked out to the branch.
 current="$(git rev-parse HEAD)"

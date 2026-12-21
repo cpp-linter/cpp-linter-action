@@ -4,7 +4,7 @@
 # repository (see action.yml), so there is no fork or tag to check here.
 
 # Only commit on the commit that the destination branch points at: the
-# pull request head (see checkout-pr-head.ps1), or else the commit that
+# pull request head (see switch-commit.ps1), or else the commit that
 # triggered the workflow. Otherwise the push would add whatever else was
 # checked out to the branch.
 $current = git rev-parse HEAD
