@@ -79,6 +79,10 @@ extra:
 extra_css:
   - https://cpp-linter.github.io/stylesheets/shared.css
 
+# The header of cpp-linter.github.io, in place of the theme's.
+extra_javascript:
+  - https://cpp-linter.github.io/javascripts/shared.js
+
 plugins:
   - search
   # llms.txt and a Markdown copy of every page, for AI agents (MkDocs NG).
