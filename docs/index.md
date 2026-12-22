@@ -13,6 +13,7 @@ description: A GitHub Action that runs clang-format and clang-tidy on the C/C++ 
 [permissions-doc]: permissions.md
 [app-token-doc]: permissions.md#github-app-token
 [tools-doc]: required-tools.md
+[migration-doc]: migration.md
 
 [annotations-diff-light]: images/annotations-diff-light.png#gh-light-mode-only
 [annotations-diff-dark]: images/annotations-diff-dark.png#gh-dark-mode-only
