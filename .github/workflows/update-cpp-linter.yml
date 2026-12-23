@@ -47,7 +47,9 @@ jobs:
         run: |
           branch="chore/auto-update-cpp-linter-$VERSION"
           title="fix: update cpp-linter to $VERSION"
-          if [ -n "$(gh pr list --head "$branch" --state all --json number --jq '.[].number')" ]; then
+          # With the owner, a fork's branch of the same name does not count.
+          prs="$(gh api "repos/$GH_REPO/pulls?state=all&head=$GITHUB_REPOSITORY_OWNER:$branch" --jq length)"
+          if [ "$prs" -gt 0 ]; then
             echo "$branch has a pull request already"
             exit 0
           fi
