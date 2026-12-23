@@ -7,7 +7,9 @@ PATH environment variable. The action's steps run in `bash`, or in `pwsh` on Win
 ## In a container
 
 Linux jobs that use a [`container`][gh-container-syntax] need `bash`, `tar`, and `curl` or `wget`
-in the image to install cpp-linter, and [`auto-fix`](inputs-outputs.md#auto-fix) also needs `git`.
+in the image to install cpp-linter. Pull requests and [`auto-fix`](inputs-outputs.md#auto-fix) also
+need `git`, installed before `actions/checkout`, so that the action can
+[check out the pull request's head commit](permissions.md#pull-request-checkout).
 Images such as `ubuntu` and `debian` have no `curl` or `wget`, and `alpine` has no `bash`:
 
 ```shell
