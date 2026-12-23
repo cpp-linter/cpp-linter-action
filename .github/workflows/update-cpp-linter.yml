@@ -38,17 +38,24 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
 
-      - name: Open or update the pull request
+      - name: Open the pull request
         if: steps.update.outputs.version
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1  # v8.1.3
-        with:
-          token: ${{ steps.app.outputs.token }}
-          sign-commits: true
-          branch: chore/auto-update-cpp-linter
-          delete-branch: true
-          commit-message: 'fix: update cpp-linter to ${{ steps.update.outputs.version }}'
-          title: 'fix: update cpp-linter to ${{ steps.update.outputs.version }}'
-          body: |
-            Pins the binaries of [cpp-linter ${{ steps.update.outputs.version }}](https://github.com/cpp-linter/cpp-linter-rs/releases/tag/cpp-linter/v${{ steps.update.outputs.version }}).
-
-            If it brings new features, add the `semver:minor` label before merging, so that the next release is a minor one.
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.update.outputs.version }}
+        run: |
+          branch="chore/auto-update-cpp-linter-$VERSION"
+          title="fix: update cpp-linter to $VERSION"
+          if gh api "repos/$GH_REPO/git/ref/heads/$branch" --silent 2> /dev/null; then
+            echo "$branch exists already"
+            exit 0
+          fi
+          # Commit through the API, so that GitHub signs the commit.
+          tree="$(jq -n --rawfile content cpp-linter.sha256 --arg base "$GITHUB_SHA" \
+            '{base_tree: $base, tree: [{path: "cpp-linter.sha256", mode: "100644", type: "blob", $content}]}' |
+            gh api "repos/$GH_REPO/git/trees" --input - --jq .sha)"
+          commit="$(gh api "repos/$GH_REPO/git/commits" -f message="$title" -f tree="$tree" -f "parents[]=$GITHUB_SHA" --jq .sha)"
+          gh api "repos/$GH_REPO/git/refs" -f ref="refs/heads/$branch" -f sha="$commit" --silent
+          gh pr create --base main --head "$branch" --title "$title" --body \
+            "Pins the binaries of [cpp-linter $VERSION](https://github.com/cpp-linter/cpp-linter-rs/releases/tag/cpp-linter/v$VERSION). If it brings new features, add the \`semver:minor\` label before merging, so that the next release is a minor one."
