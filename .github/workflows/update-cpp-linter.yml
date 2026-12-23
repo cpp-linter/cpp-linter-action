@@ -44,7 +44,7 @@ jobs:
         with:
           token: ${{ steps.app.outputs.token }}
           sign-commits: true
-          branch: chore/update-cpp-linter
+          branch: chore/auto-update-cpp-linter
           delete-branch: true
           commit-message: 'fix: update cpp-linter to ${{ steps.update.outputs.version }}'
           title: 'fix: update cpp-linter to ${{ steps.update.outputs.version }}'
