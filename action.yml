@@ -325,7 +325,7 @@ inputs:
       Leave empty to not write summary to a file.
 
       > [!NOTE]
-      > Any relative path shall be relative to the [`repo-root`](#repo-root) path.
+      > A relative path is relative to the workspace, where the step runs.
     required: false
     default: ''
   strict:
@@ -409,6 +409,9 @@ runs:
       id: cpp-linter
       shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
       env:
+        # Use the job's token unless the workflow sets another one: the thread
+        # comment, on by default on pull requests, fails the step without a token.
+        GITHUB_TOKEN: ${{ env.GITHUB_TOKEN || github.token }}
         CPP_LINTER_BIN: ${{ steps.install.outputs.bin }}
         CPP_LINTER_CACHE: ${{ runner.temp }}/cpp-linter-action-cache
         CPP_LINTER_STYLE: ${{ inputs.style }}

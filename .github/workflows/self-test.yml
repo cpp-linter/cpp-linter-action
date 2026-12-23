@@ -49,8 +49,7 @@ jobs:
       - name: Self test action
         uses: ./
         id: linter
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # No GITHUB_TOKEN: the action falls back to the job's own token.
         with:
           style: file
           files-changed-only: false

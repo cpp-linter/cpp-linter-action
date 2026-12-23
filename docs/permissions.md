@@ -3,8 +3,9 @@
 This is an exhaustive list of required permissions organized by features.
 
 !!! info "Important"
-    The `GITHUB_TOKEN` environment variable should be supplied when running on a private repository.
-    Otherwise the runner does not not have the privileges needed for the features mentioned here.
+    The action uses the job's own token, so the job needs the permissions listed here.
+    Set the `GITHUB_TOKEN` environment variable only to use another token, such as an
+    [App token](#github-app-token). v3.0.0 fails on pull requests without it.
 
     See also [Authenticating with the `GITHUB_TOKEN`](https://docs.github.com/en/actions/reference/authentication-in-a-workflow)
 
@@ -107,8 +108,8 @@ GitHub gives a pull request from a fork a read-only `GITHUB_TOKEN`, whatever the
 `permissions` of the workflow say, unless a private or internal repository turns on
 **Send write tokens to workflows from pull requests**. File annotations, the step summary
 and the outputs still work. [`thread-comments`](inputs-outputs.md#thread-comments) and the
-pull request reviews need `pull-requests: write`, so they are not posted, and the log shows
-`403 Resource not accessible by integration`.
+pull request reviews are never posted for them, and the log shows
+`PR is from a different remote`.
 
 To comment on those pull requests too, split the work into two workflows: one lints with
 the read-only token and uploads the comment as an artifact, the other runs on

@@ -8,3 +8,7 @@
 *.sh text eol=lf
 *.cpp text eol=lf
 *.hpp text eol=lf
+
+# GitHub shows the repository language from the scripts; the PowerShell copies
+# of the Bash scripts would otherwise make it "PowerShell".
+*.ps1 linguist-detectable=false

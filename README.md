@@ -82,7 +82,7 @@ jobs:
 - `auto-fix` commits the clang-format and clang-tidy fixes to the branch and needs
   `contents: write`.
 - Pull requests from forks get a read-only token: annotations still appear, but the thread
-  comment and the review are not posted (the log shows a 403 error). To comment on them anyway,
+  comment and the review are not posted (the log shows a warning). To comment on them anyway,
   see the [PR comments from forks recipe][recipes-doc]. Draft pull requests get no review.
 
 ## Usage
