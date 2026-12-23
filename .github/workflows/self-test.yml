@@ -21,7 +21,7 @@ on:
 jobs:
   test:
     permissions:
-      contents: write
+      contents: read
       pull-requests: write
     strategy:
       matrix:
