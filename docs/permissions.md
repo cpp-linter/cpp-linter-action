@@ -54,8 +54,8 @@ checked out with [`auto-fix`](#auto-fix) and with
 [`sarif-file`](inputs-outputs.md#sarif-file).
 
 In a private repository with `persist-credentials: false` in `actions/checkout`, the
-action uses the `GITHUB_TOKEN` environment variable to fetch the head commit, which needs
-`contents: read`. If the checkout fails, or git refuses it because of local changes,
+action fetches the head commit with the job's token, or with the `GITHUB_TOKEN` environment
+variable if it is set. The token needs `contents: read`. If the checkout fails, or git refuses it because of local changes,
 cpp-linter checks the merge commit and the log shows a warning.
 
 If the workflow generates files for clang-tidy, such as the compilation

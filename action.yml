@@ -390,6 +390,7 @@ runs:
       if: github.event_name == 'pull_request'
       shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
       env:
+        GITHUB_TOKEN: ${{ env.GITHUB_TOKEN || github.token }}
         REPO_ROOT: ${{ inputs.repo-root }}
         FROM: ${{ github.sha }}
         TO: ${{ github.event.pull_request.head.sha }}
@@ -513,6 +514,7 @@ runs:
              && github.event.pull_request.head.repo.full_name == github.repository)
       shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
       env:
+        GITHUB_TOKEN: ${{ env.GITHUB_TOKEN || github.token }}
         REPO_ROOT: ${{ inputs.repo-root }}
         FROM: ${{ github.event.pull_request.head.sha }}
         TO: ${{ github.sha }}
