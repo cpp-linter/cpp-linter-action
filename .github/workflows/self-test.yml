@@ -9,17 +9,38 @@ on:
       - 'scripts/**'
       - 'docs/examples/demo/**'
       - '.github/workflows/self-test.yml'
+  # Every pull request, so that the required check "All self tests pass" always
+  # reports. The tests run only when one of the files above changed.
   pull_request:
     branches: [main]
-    paths:
-      - 'action.yml'
-      - 'cpp-linter.sha256'
-      - 'scripts/**'
-      - 'docs/examples/demo/**'
-      - '.github/workflows/self-test.yml'
 
 jobs:
+  changes:
+    permissions:
+      pull-requests: read
+    runs-on: ubuntu-latest
+    outputs:
+      test: ${{ steps.diff.outputs.test }}
+    steps:
+      - name: Look for changes to test
+        id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # On a push, the path filter has checked it already.
+          if [ -n "$PR" ]; then
+            files="$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" \
+              --jq '.[] | .filename, .previous_filename // empty')"
+            grep -E '^(action\.yml|cpp-linter\.sha256|scripts/.*|docs/examples/demo/.*|\.github/workflows/self-test\.yml)$' \
+              <<< "$files" || { echo "Nothing to test"; exit 0; }
+          fi
+          echo "test=true" >> "$GITHUB_OUTPUT"
+
   test:
+    needs: changes
+    if: needs.changes.outputs.test
     permissions:
       contents: write
       pull-requests: write
@@ -88,8 +109,10 @@ jobs:
     # mis-formatted for the other jobs; the last step proves nothing left the
     # runner. pull_request only: on a push the target branch would be main.
     # Not on forks: auto-fix skips them, so there would be no commit to check.
+    needs: changes
     if: >-
-      github.event_name == 'pull_request'
+      needs.changes.outputs.test
+      && github.event_name == 'pull_request'
       && github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
@@ -193,3 +216,27 @@ jobs:
             exit 1
           fi
           echo "PR branch is untouched, as expected"
+
+  all-self-tests-pass:
+    # The check that the branch rules require, so that auto-merge waits for the
+    # tests. It passes when there was nothing to test.
+    name: All self tests pass
+    needs: [changes, test, test-auto-fix]
+    if: always()
+    permissions: {}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the results
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          TEST: ${{ needs.test.result }}
+          AUTO_FIX: ${{ needs.test-auto-fix.result }}
+        run: |
+          echo "changes: $CHANGES, test: $TEST, test-auto-fix: $AUTO_FIX"
+          [ "$CHANGES" = success ] || exit 1
+          for result in "$TEST" "$AUTO_FIX"; do
+            case "$result" in
+              success|skipped) ;;
+              *) exit 1 ;;
+            esac
+          done
