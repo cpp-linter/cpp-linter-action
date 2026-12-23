@@ -67,5 +67,5 @@ fi
 {
   echo "bin=$exe"
   echo "version=$version"
-  echo "cache-key=cpp-linter-action-tools_$RUNNER_OS-$RUNNER_ARCH${distro}_${version}_clang-${clang_version//,/;}"
+  echo "cache-key=cpp-linter-action_$RUNNER_OS-$RUNNER_ARCH${distro}_${version}_clang-${clang_version//,/;}"
 } >> "$GITHUB_OUTPUT"
