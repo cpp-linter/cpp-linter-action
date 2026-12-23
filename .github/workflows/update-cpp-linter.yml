@@ -47,15 +47,17 @@ jobs:
         run: |
           branch="chore/auto-update-cpp-linter-$VERSION"
           title="fix: update cpp-linter to $VERSION"
-          if gh api "repos/$GH_REPO/git/ref/heads/$branch" --silent 2> /dev/null; then
-            echo "$branch exists already"
+          if [ -n "$(gh pr list --head "$branch" --state all --json number --jq '.[].number')" ]; then
+            echo "$branch has a pull request already"
             exit 0
           fi
-          # Commit through the API, so that GitHub signs the commit.
-          tree="$(jq -n --rawfile content cpp-linter.sha256 --arg base "$GITHUB_SHA" \
-            '{base_tree: $base, tree: [{path: "cpp-linter.sha256", mode: "100644", type: "blob", $content}]}' |
-            gh api "repos/$GH_REPO/git/trees" --input - --jq .sha)"
-          commit="$(gh api "repos/$GH_REPO/git/commits" -f message="$title" -f tree="$tree" -f "parents[]=$GITHUB_SHA" --jq .sha)"
-          gh api "repos/$GH_REPO/git/refs" -f ref="refs/heads/$branch" -f sha="$commit" --silent
+          if ! gh api "repos/$GH_REPO/git/ref/heads/$branch" --silent 2> /dev/null; then
+            # Commit through the API, so that GitHub signs the commit.
+            tree="$(jq -n --rawfile content cpp-linter.sha256 --arg base "$GITHUB_SHA" \
+              '{base_tree: $base, tree: [{path: "cpp-linter.sha256", mode: "100644", type: "blob", $content}]}' |
+              gh api "repos/$GH_REPO/git/trees" --input - --jq .sha)"
+            commit="$(gh api "repos/$GH_REPO/git/commits" -f message="$title" -f tree="$tree" -f "parents[]=$GITHUB_SHA" --jq .sha)"
+            gh api "repos/$GH_REPO/git/refs" -f ref="refs/heads/$branch" -f sha="$commit" --silent
+          fi
           gh pr create --base main --head "$branch" --title "$title" --body \
             "Pins the binaries of [cpp-linter $VERSION](https://github.com/cpp-linter/cpp-linter-rs/releases/tag/cpp-linter/v$VERSION). If it brings new features, add the \`semver:minor\` label before merging, so that the next release is a minor one."
