@@ -25,8 +25,8 @@ echo "# cpp-linter $version ($url/tag/$tag)" > "$tmp/$sums"
 while read -r _ asset; do
   digest="$(jq -r --arg name "$asset" '.assets[] | select(.name == $name) | .digest // empty' "$tmp/release.json")"
   if [ -z "$digest" ]; then
-    echo "::warning::$tag has no $asset yet; the next run tries again"
-    exit 0
+    echo "::error::$tag has no $asset; if it is still being uploaded, run this again later"
+    exit 1
   fi
   echo "${digest#sha256:}  $asset" >> "$tmp/$sums"
   curl -fsSL --retry 3 -o "$tmp/$asset" "$url/download/$tag/$asset"

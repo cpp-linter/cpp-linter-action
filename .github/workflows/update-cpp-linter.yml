@@ -51,4 +51,4 @@ jobs:
           body: |
             Pins the binaries of [cpp-linter ${{ steps.update.outputs.version }}](https://github.com/cpp-linter/cpp-linter-rs/releases/tag/cpp-linter/v${{ steps.update.outputs.version }}).
 
-            For new features, change the title to `feat:` before merging, so that the next release is a minor one.
+            If it brings new features, add the `semver:minor` label before merging, so that the next release is a minor one.
