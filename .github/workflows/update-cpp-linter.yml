@@ -1,0 +1,54 @@
+name: Update cpp-linter
+
+# Opens a pull request when cpp-linter-rs has a new stable cpp-linter release.
+# The org's GitHub App opens it, so that the self test runs on it; a person
+# reviews and merges it.
+
+on:
+  schedule:
+    - cron: '20 7 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  update:
+    if: github.repository_owner == 'cpp-linter'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Update cpp-linter.sha256
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/update-cpp-linter.sh
+
+      - name: Get a token of the GitHub App
+        id: app
+        if: steps.update.outputs.version
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Open or update the pull request
+        if: steps.update.outputs.version
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1  # v8.1.3
+        with:
+          token: ${{ steps.app.outputs.token }}
+          sign-commits: true
+          branch: auto-update-cpp-linter
+          delete-branch: true
+          commit-message: 'fix: update cpp-linter to ${{ steps.update.outputs.version }}'
+          title: 'fix: update cpp-linter to ${{ steps.update.outputs.version }}'
+          body: |
+            Pins the binaries of [cpp-linter ${{ steps.update.outputs.version }}](https://github.com/cpp-linter/cpp-linter-rs/releases/tag/cpp-linter/v${{ steps.update.outputs.version }}).
+
+            For new features, change the title to `feat:` before merging, so that the next release is a minor one.
