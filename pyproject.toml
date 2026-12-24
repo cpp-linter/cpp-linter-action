@@ -6,9 +6,9 @@ dependencies = []
 
 [dependency-groups]
 dev = [
-    "mypy>=2.4.0",
+    "mypy>=2.5.0",
     "pre-commit>=4.6.2",
-    "ruff>=0.17.7",
+    "ruff>=0.17.8",
 ]
 docs = [
     "markdown-gfm-admonition>=0.1.1",
