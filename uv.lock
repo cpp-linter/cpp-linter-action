@@ -254,8 +254,8 @@ docs = [
     { name = "markdown-gfm-admonition", specifier = ">=0.1.1" },
     { name = "mkdocs-gen-files", specifier = ">=0.6.1" },
     { name = "mkdocs-include-markdown-plugin", specifier = ">=7.3.2" },
-    { name = "mkdocs-ng", specifier = ">=1.12.0" },
-    { name = "mkdocs-ng-material", specifier = ">=9.8.2" },
+    { name = "mkdocs-ng", specifier = ">=1.12.1" },
+    { name = "mkdocs-ng-material", specifier = ">=9.8.3" },
     { name = "pyyaml", specifier = ">=6.0.5" },
 ]
 
@@ -525,7 +525,7 @@ wheels = [
 
 [[package]]
 name = "mkdocs-ng"
-version = "1.12.0"
+version = "1.12.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -541,14 +541,14 @@ dependencies = [
     { name = "pyyaml-env-tag" },
     { name = "watchdog" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c6/9f/3d7af521f4ce2c68f1894fe7b3c2480666dff06ab84dff338ba860d213b3/mkdocs_ng-1.12.0.tar.gz", hash = "sha256:09519d64a5eba01f99db6683cb9626e0a971862199791d8e675f2bd9e2ab92ae", size = 4797892, upload-time = "2026-12-11T06:46:49.894Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/af/8e/cef6de8a20e0f66bb6db530962d5921659ad8aea049cadeb2d1a3b5f656a/mkdocs_ng-1.12.1.tar.gz", hash = "sha256:b097ebfa4f66bd2fe664962dff64f547680204cfb38ab06b4c12f0dbf21448a4", size = 4798733, upload-time = "2026-12-22T05:18:16.332Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/44/d4/301adf6ebefd49f344a3c04aa53fefde9dafa5eb03592f9b27b60b09a592/mkdocs_ng-1.12.0-py3-none-any.whl", hash = "sha256:ecd90fbe6d94431ff79a3b84ee0be6ef07f55738e39b4816e60551ef4e13456f", size = 5269983, upload-time = "2026-12-11T06:46:47.836Z" },
+    { url = "https://files.pythonhosted.org/packages/bb/5e/50aec33b1dbde81890105f8cec716778502a05b48d5cc0710cca1223ec12/mkdocs_ng-1.12.1-py3-none-any.whl", hash = "sha256:6f0ea548bf88ca916015ff936c01f0358ba8fc5f7ff5361449a07f4b59ce33e8", size = 5270274, upload-time = "2026-12-22T05:18:14.339Z" },
 ]
 
 [[package]]
 name = "mkdocs-ng-material"
-version = "9.8.2"
+version = "9.8.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "babel" },
@@ -563,9 +563,9 @@ dependencies = [
     { name = "pymdown-extensions" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/26/85/73fc135e428c72343935033bbc791efa4f1436c1c3872a33fa7328890fec/mkdocs_ng_material-9.8.2.tar.gz", hash = "sha256:c63df82fe75497ee364a04f270bef76cdfc2ac894003c2b5cced0d6762bc5726", size = 4162203, upload-time = "2026-11-17T19:34:58.946Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/69/48/20107328cf5db4fe83ee697b1a2fb7e7a281a0c9b1d841c18dc401ded3cb/mkdocs_ng_material-9.8.3.tar.gz", hash = "sha256:296550a458027483bf6cdc3d615fd08b2ea1ae11ddcf90949c96b07d123a63d8", size = 4163836, upload-time = "2026-12-21T21:09:12.246Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/aa/25/d3b60501f537e26e14d09e668fca1e5b6e71abed5f0606f8d52c17c55ee5/mkdocs_ng_material-9.8.2-py3-none-any.whl", hash = "sha256:afff945485b60482e151e2d4605ca85f1aeed89648fb32740f7e4f97069dc124", size = 9862696, upload-time = "2026-11-17T19:34:56.249Z" },
+    { url = "https://files.pythonhosted.org/packages/82/e1/1b5dbbfc6afe2566e5f8ee293a3702b70be15761344be6226840ec673386/mkdocs_ng_material-9.8.3-py3-none-any.whl", hash = "sha256:05292380d2bf623d7e4ad00b6ba33415f9945cca6c9812396f8253af2155ed33", size = 9863832, upload-time = "2026-12-21T21:09:09.546Z" },
 ]
 
 [[package]]

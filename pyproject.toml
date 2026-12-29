@@ -7,10 +7,10 @@ dependencies = []
 [dependency-groups]
 docs = [
     "markdown-gfm-admonition>=0.1.1",
-    "mkdocs-ng>=1.12.0",
+    "mkdocs-ng>=1.12.1",
     "mkdocs-gen-files>=0.6.1",
     "mkdocs-include-markdown-plugin>=7.3.2",
-    "mkdocs-ng-material>=9.8.2",
+    "mkdocs-ng-material>=9.8.3",
     "pyyaml>=6.0.5",
 ]
 
