@@ -58,8 +58,14 @@ fi
 mkdir -p "$CPP_LINTER_CACHE"
 # A cache key cannot contain commas, which a version requirement can.
 clang_version="${CLANG_VERSION:-}"
+# The downloaded tools depend on the libc, so a container job must not restore
+# the tools of a job on another distribution.
+distro=""
+if [ -r /etc/os-release ]; then
+  distro="$(. /etc/os-release && echo "-${ID:-linux}-${VERSION_ID:-rolling}")"
+fi
 {
   echo "bin=$exe"
   echo "version=$version"
-  echo "cache-key=cpp-linter-action_$RUNNER_OS-${RUNNER_ARCH}_${version}_clang-${clang_version//,/;}"
+  echo "cache-key=cpp-linter-action_$RUNNER_OS-$RUNNER_ARCH${distro}_${version}_clang-${clang_version//,/;}"
 } >> "$GITHUB_OUTPUT"

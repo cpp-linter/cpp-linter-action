@@ -44,6 +44,30 @@ of file changes for a CI event, the following permissions are needed:
         * posting [thread comments](#thread-comments) on pull requests
         * posting [pull request reviews](#pull-request-reviews)
 
+### Pull request checkout
+
+On `pull_request` events `actions/checkout` provides the merge commit
+(`refs/pull/N/merge`), where a changed line can have another number than in the pull
+request. So the action checks out the pull request's head commit, runs cpp-linter,
+and checks out the merge commit again for the steps that follow. The head commit stays
+checked out with [`auto-fix`](#auto-fix) and with
+[`sarif-file`](inputs-outputs.md#sarif-file).
+
+In a private repository with `persist-credentials: false` in `actions/checkout`, the
+action fetches the head commit with the job's token, or with the `GITHUB_TOKEN` environment
+variable if it is set. The token needs `contents: read`. If the checkout fails, or git refuses it because of local changes,
+cpp-linter checks the merge commit and the log shows a warning.
+
+If the workflow generates files for clang-tidy, such as the compilation
+[`database`](inputs-outputs.md#database), generate them from the head commit too. Otherwise a
+pull request that is behind its base branch can fail with "file not found" errors:
+
+```yaml
+- uses: actions/checkout@v7
+  with:
+    ref: ${{ github.event.pull_request.head.sha }}
+```
+
 ## Thread Comments
 
 The [`thread-comments`](inputs-outputs.md#thread-comments) feature requires the following permissions:
@@ -118,14 +142,13 @@ in addition to any other permissions needed for other features:
 1. Needed by the token used in `actions/checkout` to commit and push the
    formatted changes back to the branch.
 
-!!! info "The action checks out the pull request head"
+!!! info "The pull request head stays checked out"
 
-    On `pull_request` events `actions/checkout` provides the merge commit
-    (`refs/pull/N/merge`), not the branch. A commit made on it would carry that
-    merge into the pull request, so with `auto-fix` the action checks out the
-    pull request's head commit before it lints. Steps that run after the action
-    see that commit plus the auto-fix commit. If git refuses the checkout
-    because of local changes, auto-fix is skipped with a warning.
+    A fix committed on the merge commit would carry that merge into the pull
+    request, so on `pull_request` events it is committed on the pull request's
+    [head commit](#pull-request-checkout). Steps that run after the action see
+    that commit plus the auto-fix commit. If git refuses the checkout because
+    of local changes, auto-fix is skipped with a warning.
 
 !!! warning "Limits"
 
